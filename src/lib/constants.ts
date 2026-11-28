@@ -84,10 +84,17 @@ export const TEMPORARY_GAME_RESTRICTIONS = {
  */
 export const MIN_CONFIDENCE_THRESHOLD = 0.3; // Restricted from 0.0
 export const MAX_CONFIDENCE_THRESHOLD = 0.9; // Restricted from 1.0
-export const DEFAULT_CONFIDENCE_THRESHOLD = 0.5; // Unchanged
+// Also the zod default for confidenceThreshold in gameSchema and gameCreationSchema,
+// so changing it changes the value stored for games created without one
+export const DEFAULT_CONFIDENCE_THRESHOLD = 0.5;
 
 /**
  * Max submissions per user (Issue #158)
+ *
+ * Also the zod default for maxSubmissionsPerUser in gameSchema and
+ * gameCreationSchema. When lifting the #158 restriction, decide separately
+ * whether the schema default should follow; the schema upper bound is
+ * MAX_SUBMISSIONS_PER_USER_LIMIT and does not depend on this value.
  */
 export const FIXED_MAX_SUBMISSIONS_PER_USER = 30;
 

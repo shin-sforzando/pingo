@@ -240,6 +240,12 @@ export async function POST(
         });
       }
 
+      logger.debug("Matched cell already open, recording submission only", {
+        gameId,
+        submissionId,
+        cellId: analysisResult.matchedCellId,
+      });
+
       // Cell is already open, just create submission without board update
       const transactionResult =
         await AdminTransactionService.createSubmissionOnly(gameId, submission);
@@ -274,6 +280,14 @@ export async function POST(
     }
 
     // Not accepted or no matched cell, just create submission
+    logger.debug("Submission not accepted, recording submission only", {
+      gameId,
+      submissionId,
+      hasMatchedCell: Boolean(analysisResult.matchedCellId),
+      acceptanceStatus: analysisResult.acceptanceStatus,
+      confidence: analysisResult.confidence,
+      confidenceThreshold: game.confidenceThreshold,
+    });
     const transactionResult =
       await AdminTransactionService.createSubmissionOnly(gameId, submission);
 

@@ -104,7 +104,7 @@ export interface GameParticipationDocument {
   updatedAt?: TimestampInterface | null;
   completedLines?: number; // Number of completed lines (optional for backward compatibility)
   lastCompletedAt?: TimestampInterface | null;
-  submissionCount?: number; // Number of submissions, max 30 (optional for backward compatibility)
+  submissionCount?: number; // Number of submissions, bounded by MAX_SUBMISSIONS_PER_USER_LIMIT (optional for backward compatibility)
 }
 
 /**

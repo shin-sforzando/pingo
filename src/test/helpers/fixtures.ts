@@ -3,9 +3,16 @@
  *
  * Kept free of firebase-admin and vitest imports so stories can use them
  * without pulling server-only or test-runner code into the browser bundle.
+ * Only leaf modules (constants, board-utils, types) may be imported here.
  * Defaults satisfy the zod-derived types, so a schema change surfaces here
  * once instead of in every hand-written mock object.
  */
+import { buildBoardCells } from "@/lib/board-utils";
+import {
+  DEFAULT_CONFIDENCE_THRESHOLD,
+  FIXED_MAX_SUBMISSIONS_PER_USER,
+  NON_FREE_CELLS,
+} from "@/lib/constants";
 import { GameStatus } from "@/types/common";
 import type { CellState, Game, PlayerBoard } from "@/types/schema";
 
@@ -32,8 +39,8 @@ export function createMockGame(overrides: Partial<Game> = {}): Game {
     skipImageCheck: false,
     isShuffleEnabled: false,
     requiredBingoLines: 1,
-    confidenceThreshold: 0.5,
-    maxSubmissionsPerUser: 30,
+    confidenceThreshold: DEFAULT_CONFIDENCE_THRESHOLD,
+    maxSubmissionsPerUser: FIXED_MAX_SUBMISSIONS_PER_USER,
     status: GameStatus.ACTIVE,
     ...overrides,
   };
@@ -59,7 +66,10 @@ export function createMockPlayerBoard(
 ): PlayerBoard {
   return {
     userId: FIXTURE_USER_ID,
-    cells: [],
+    // A full board so the default passes playerBoardSchema (exactly 25 cells)
+    cells: buildBoardCells(
+      Array.from({ length: NON_FREE_CELLS }, (_, i) => `Subject ${i + 1}`),
+    ),
     cellStates: {},
     completedLines: [],
     ...overrides,

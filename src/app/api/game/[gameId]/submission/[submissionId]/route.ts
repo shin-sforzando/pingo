@@ -320,7 +320,7 @@ export async function PUT(
       updatedSubmission,
     );
 
-    logger.info("Updated submission", {
+    logger.debug("Updated submission", {
       submissionId,
       gameId,
       userId: currentUserId,

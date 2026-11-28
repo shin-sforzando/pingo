@@ -206,7 +206,7 @@ export async function PUT(
     // Update game using data access layer
     await AdminGameService.updateGame(gameId, updatedGame);
 
-    logger.info("Updated game", { gameId, userId: currentUserId });
+    logger.debug("Updated game", { gameId, userId: currentUserId });
 
     // Convert Date objects to ISO strings for JSON serialization
     const serializedGame = {

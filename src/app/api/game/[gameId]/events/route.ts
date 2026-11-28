@@ -236,7 +236,7 @@ export async function POST(
     // Save event using data access layer
     await AdminEventService.createEvent(gameId, event);
 
-    logger.info("Created event", { eventId, gameId, userId });
+    logger.debug("Created event", { eventId, gameId, userId });
 
     return NextResponse.json({
       success: true,
