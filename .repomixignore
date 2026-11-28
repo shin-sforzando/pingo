@@ -10,7 +10,6 @@
 .gitsecret/
 .next/
 .repomixignore
-.serena/
 .vscode/
 *.secret
 biome.json

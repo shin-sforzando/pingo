@@ -87,9 +87,9 @@
   "i18n-ally.keystyle": "nested",
   "i18n-ally.localesPaths": ["messages", "src/i18n"],
   "workbench.colorCustomizations": {
-    "titleBar.activeBackground": "#08D9D6",
+    "titleBar.activeBackground": "#7B3F00",
     "titleBar.activeForeground": "#FFFFFF",
-    "titleBar.inactiveBackground": "#08D9D6",
+    "titleBar.inactiveBackground": "#7B3F00",
     "titleBar.inactiveForeground": "#FFFFFF"
   }
 }
