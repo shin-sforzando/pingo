@@ -32,6 +32,8 @@ const baseGame: Game = {
   expiresAt: new Date("2024-02-15T23:59:59Z"),
   isPublic: true,
   isPhotoSharingEnabled: true,
+  skipImageCheck: false,
+  isShuffleEnabled: false,
   requiredBingoLines: 3,
   confidenceThreshold: 0.7,
   maxSubmissionsPerUser: 30,

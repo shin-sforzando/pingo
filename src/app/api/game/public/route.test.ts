@@ -1,26 +1,10 @@
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { MAX_PARTICIPANTS_PER_GAME } from "@/lib/constants";
+import { createMockGame } from "@/test/helpers/fixtures";
+import { GameStatus } from "@/types/common";
 import type { Game } from "@/types/schema";
 import { GET } from "./route";
-
-// Mock types
-type MockGame = Pick<
-  Game,
-  | "id"
-  | "title"
-  | "theme"
-  | "creatorId"
-  | "expiresAt"
-  | "isPublic"
-  | "isPhotoSharingEnabled"
-  | "requiredBingoLines"
-  | "confidenceThreshold"
-  | "maxSubmissionsPerUser"
-  | "status"
-  | "createdAt"
-> &
-  Partial<Omit<Game, "id" | "title" | "theme" | "creatorId" | "expiresAt">>;
 
 // Mock Firebase Admin
 vi.mock("@/lib/firebase/admin", () => ({
@@ -56,8 +40,8 @@ describe("GET /api/game/public", () => {
     futureDate.setDate(futureDate.getDate() + 7);
 
     // Create mock games: one full, one available
-    const mockGames: MockGame[] = [
-      {
+    const mockGames: Game[] = [
+      createMockGame({
         id: "GAME01",
         title: "Full Game",
         theme: "Test Theme",
@@ -68,10 +52,10 @@ describe("GET /api/game/public", () => {
         requiredBingoLines: 1,
         confidenceThreshold: 0.7,
         maxSubmissionsPerUser: 100,
-        status: "active" as const,
+        status: GameStatus.ACTIVE,
         createdAt: new Date("2024-01-01"),
-      },
-      {
+      }),
+      createMockGame({
         id: "GAME02",
         title: "Available Game",
         theme: "Test Theme",
@@ -82,9 +66,9 @@ describe("GET /api/game/public", () => {
         requiredBingoLines: 1,
         confidenceThreshold: 0.7,
         maxSubmissionsPerUser: 100,
-        status: "active" as const,
+        status: GameStatus.ACTIVE,
         createdAt: new Date("2024-01-02"),
-      },
+      }),
     ];
 
     vi.mocked(AdminGameService.getPublicGames).mockResolvedValue(mockGames);
@@ -116,8 +100,8 @@ describe("GET /api/game/public", () => {
     const futureDate = new Date();
     futureDate.setDate(futureDate.getDate() + 7);
 
-    const mockGames: MockGame[] = [
-      {
+    const mockGames: Game[] = [
+      createMockGame({
         id: "GAME01",
         title: "Game 1",
         theme: "Test Theme",
@@ -128,10 +112,10 @@ describe("GET /api/game/public", () => {
         requiredBingoLines: 1,
         confidenceThreshold: 0.7,
         maxSubmissionsPerUser: 100,
-        status: "active" as const,
+        status: GameStatus.ACTIVE,
         createdAt: new Date("2024-01-01"),
-      },
-      {
+      }),
+      createMockGame({
         id: "GAME02",
         title: "Game 2",
         theme: "Test Theme",
@@ -142,9 +126,9 @@ describe("GET /api/game/public", () => {
         requiredBingoLines: 1,
         confidenceThreshold: 0.7,
         maxSubmissionsPerUser: 100,
-        status: "active" as const,
+        status: GameStatus.ACTIVE,
         createdAt: new Date("2024-01-02"),
-      },
+      }),
     ];
 
     vi.mocked(AdminGameService.getPublicGames).mockResolvedValue(mockGames);
@@ -176,8 +160,8 @@ describe("GET /api/game/public", () => {
     const futureDate = new Date();
     futureDate.setDate(futureDate.getDate() + 7);
 
-    const mockGames: MockGame[] = [
-      {
+    const mockGames: Game[] = [
+      createMockGame({
         id: "GAME01",
         title: "Full Game 1",
         theme: "Test Theme",
@@ -188,10 +172,10 @@ describe("GET /api/game/public", () => {
         requiredBingoLines: 1,
         confidenceThreshold: 0.7,
         maxSubmissionsPerUser: 100,
-        status: "active" as const,
+        status: GameStatus.ACTIVE,
         createdAt: new Date("2024-01-01"),
-      },
-      {
+      }),
+      createMockGame({
         id: "GAME02",
         title: "Full Game 2",
         theme: "Test Theme",
@@ -202,9 +186,9 @@ describe("GET /api/game/public", () => {
         requiredBingoLines: 1,
         confidenceThreshold: 0.7,
         maxSubmissionsPerUser: 100,
-        status: "active" as const,
+        status: GameStatus.ACTIVE,
         createdAt: new Date("2024-01-02"),
-      },
+      }),
     ];
 
     vi.mocked(AdminGameService.getPublicGames).mockResolvedValue(mockGames);
@@ -234,8 +218,8 @@ describe("GET /api/game/public", () => {
     const futureDate = new Date();
     futureDate.setDate(futureDate.getDate() + 7);
 
-    const mockGames: MockGame[] = [
-      {
+    const mockGames: Game[] = [
+      createMockGame({
         id: "GAME01",
         title: "Oldest Game",
         theme: "Test Theme",
@@ -246,10 +230,10 @@ describe("GET /api/game/public", () => {
         requiredBingoLines: 1,
         confidenceThreshold: 0.7,
         maxSubmissionsPerUser: 100,
-        status: "active" as const,
+        status: GameStatus.ACTIVE,
         createdAt: new Date("2024-01-01"),
-      },
-      {
+      }),
+      createMockGame({
         id: "GAME02",
         title: "Middle Game",
         theme: "Test Theme",
@@ -260,10 +244,10 @@ describe("GET /api/game/public", () => {
         requiredBingoLines: 1,
         confidenceThreshold: 0.7,
         maxSubmissionsPerUser: 100,
-        status: "active" as const,
+        status: GameStatus.ACTIVE,
         createdAt: new Date("2024-01-15"),
-      },
-      {
+      }),
+      createMockGame({
         id: "GAME03",
         title: "Newest Game",
         theme: "Test Theme",
@@ -274,9 +258,9 @@ describe("GET /api/game/public", () => {
         requiredBingoLines: 1,
         confidenceThreshold: 0.7,
         maxSubmissionsPerUser: 100,
-        status: "active" as const,
+        status: GameStatus.ACTIVE,
         createdAt: new Date("2024-02-01"),
-      },
+      }),
     ];
 
     vi.mocked(AdminGameService.getPublicGames).mockResolvedValue(mockGames);

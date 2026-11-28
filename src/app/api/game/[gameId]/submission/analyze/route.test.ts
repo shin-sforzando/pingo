@@ -135,6 +135,8 @@ describe("/api/game/[gameId]/submission/analyze", () => {
       expiresAt: new Date(Date.now() + 86400000),
       isPublic: true,
       isPhotoSharingEnabled: true,
+      skipImageCheck: false,
+      isShuffleEnabled: false,
       requiredBingoLines: 1,
       confidenceThreshold: 0.7,
       maxSubmissionsPerUser: 10,
@@ -187,6 +189,7 @@ describe("/api/game/[gameId]/submission/analyze", () => {
       });
       vi.mocked(AdminPlayerBoardService.getPlayerBoard).mockResolvedValue({
         userId: mockUserId,
+        cells: mockCells,
         cellStates: {},
         completedLines: [],
       });
@@ -263,6 +266,7 @@ describe("/api/game/[gameId]/submission/analyze", () => {
       });
       vi.mocked(AdminPlayerBoardService.getPlayerBoard).mockResolvedValue({
         userId: mockUserId,
+        cells: mockCells,
         cellStates: {},
         completedLines: [],
       });
@@ -337,6 +341,7 @@ describe("/api/game/[gameId]/submission/analyze", () => {
       // All cells are already open
       vi.mocked(AdminPlayerBoardService.getPlayerBoard).mockResolvedValue({
         userId: mockUserId,
+        cells: mockCells,
         cellStates: {
           cell_1: {
             isOpen: true,
@@ -400,6 +405,7 @@ describe("/api/game/[gameId]/submission/analyze", () => {
       });
       vi.mocked(AdminPlayerBoardService.getPlayerBoard).mockResolvedValue({
         userId: mockUserId,
+        cells: mockCells,
         cellStates: {},
         completedLines: [],
       });
@@ -544,6 +550,7 @@ describe("/api/game/[gameId]/submission/analyze", () => {
       });
       vi.mocked(AdminPlayerBoardService.getPlayerBoard).mockResolvedValue({
         userId: mockUserId,
+        cells: mockCells,
         cellStates: {},
         completedLines: [],
       });
@@ -614,6 +621,7 @@ describe("/api/game/[gameId]/submission/analyze", () => {
       });
       vi.mocked(AdminPlayerBoardService.getPlayerBoard).mockResolvedValue({
         userId: mockUserId,
+        cells: mockCells,
         cellStates: {},
         completedLines: [],
       });

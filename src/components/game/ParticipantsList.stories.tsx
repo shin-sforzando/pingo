@@ -1,7 +1,7 @@
 import { faker } from "@faker-js/faker";
 import type { Meta, StoryObj } from "@storybook/nextjs";
 import { Role } from "@/types/common";
-import { ParticipantsList } from "./ParticipantsList";
+import { type Participant, ParticipantsList } from "./ParticipantsList";
 
 const meta: Meta<typeof ParticipantsList> = {
   title: "Game/ParticipantsList",
@@ -23,22 +23,24 @@ const meta: Meta<typeof ParticipantsList> = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const generateParticipant = (role: Role, completedLines = 0) => ({
+const generateParticipant = (role: Role, completedLines = 0): Participant => ({
   id: faker.string.ulid(),
   username: faker.internet.username(),
   role,
   joinedAt: faker.date.recent({ days: 7 }),
   completedLines,
+  submissionCount: completedLines * 2 + faker.number.int({ min: 0, max: 3 }),
   lastCompletedAt: 0 < completedLines ? faker.date.recent({ days: 1 }) : null,
 });
 
-const sampleParticipants = [
+const sampleParticipants: Participant[] = [
   {
     id: faker.string.ulid(),
     username: "photographer_pro",
     role: Role.CREATOR,
     joinedAt: new Date("2024-01-15T10:00:00Z"),
     completedLines: 5,
+    submissionCount: 11,
     lastCompletedAt: new Date("2024-01-16T14:30:00Z"),
   },
   {
@@ -47,6 +49,7 @@ const sampleParticipants = [
     role: Role.ADMIN,
     joinedAt: new Date("2024-01-15T11:30:00Z"),
     completedLines: 3,
+    submissionCount: 7,
     lastCompletedAt: new Date("2024-01-16T12:15:00Z"),
   },
   {
@@ -55,6 +58,7 @@ const sampleParticipants = [
     role: Role.PARTICIPANT,
     joinedAt: new Date("2024-01-15T15:45:00Z"),
     completedLines: 1,
+    submissionCount: 3,
     lastCompletedAt: new Date("2024-01-16T09:20:00Z"),
   },
   {
@@ -63,6 +67,7 @@ const sampleParticipants = [
     role: Role.PARTICIPANT,
     joinedAt: new Date("2024-01-16T08:20:00Z"),
     completedLines: 2,
+    submissionCount: 5,
     lastCompletedAt: new Date("2024-01-16T16:45:00Z"),
   },
   {
@@ -71,6 +76,7 @@ const sampleParticipants = [
     role: Role.PARTICIPANT,
     joinedAt: new Date("2024-01-16T12:10:00Z"),
     completedLines: 0,
+    submissionCount: 0,
     lastCompletedAt: null,
   },
 ];
@@ -105,6 +111,7 @@ export const CreatorOnly: Story = {
         role: Role.CREATOR,
         joinedAt: new Date("2024-01-15T10:00:00Z"),
         completedLines: 0,
+        submissionCount: 0,
         lastCompletedAt: null,
       },
     ],
@@ -138,6 +145,7 @@ export const HighCompletionRates: Story = {
         role: Role.CREATOR,
         joinedAt: new Date("2024-01-15T10:00:00Z"),
         completedLines: 12,
+        submissionCount: 25,
         lastCompletedAt: new Date("2024-01-16T18:30:00Z"),
       },
       {
@@ -146,6 +154,7 @@ export const HighCompletionRates: Story = {
         role: Role.PARTICIPANT,
         joinedAt: new Date("2024-01-15T14:00:00Z"),
         completedLines: 8,
+        submissionCount: 17,
         lastCompletedAt: new Date("2024-01-16T17:45:00Z"),
       },
       {
@@ -154,6 +163,7 @@ export const HighCompletionRates: Story = {
         role: Role.PARTICIPANT,
         joinedAt: new Date("2024-01-15T16:30:00Z"),
         completedLines: 6,
+        submissionCount: 13,
         lastCompletedAt: new Date("2024-01-16T15:20:00Z"),
       },
     ],
@@ -170,6 +180,7 @@ export const NoCompletions: Story = {
         role: Role.CREATOR,
         joinedAt: new Date("2024-01-16T18:00:00Z"),
         completedLines: 0,
+        submissionCount: 0,
         lastCompletedAt: null,
       },
       {
@@ -178,6 +189,7 @@ export const NoCompletions: Story = {
         role: Role.PARTICIPANT,
         joinedAt: new Date("2024-01-16T18:30:00Z"),
         completedLines: 0,
+        submissionCount: 0,
         lastCompletedAt: null,
       },
       {
@@ -186,6 +198,7 @@ export const NoCompletions: Story = {
         role: Role.PARTICIPANT,
         joinedAt: new Date("2024-01-16T19:00:00Z"),
         completedLines: 0,
+        submissionCount: 0,
         lastCompletedAt: null,
       },
     ],
@@ -209,6 +222,7 @@ export const LongUsernames: Story = {
         role: Role.CREATOR,
         joinedAt: new Date("2024-01-15T10:00:00Z"),
         completedLines: 3,
+        submissionCount: 7,
         lastCompletedAt: new Date("2024-01-16T14:30:00Z"),
       },
       {
@@ -217,6 +231,7 @@ export const LongUsernames: Story = {
         role: Role.PARTICIPANT,
         joinedAt: new Date("2024-01-15T12:00:00Z"),
         completedLines: 1,
+        submissionCount: 3,
         lastCompletedAt: new Date("2024-01-16T10:15:00Z"),
       },
     ],

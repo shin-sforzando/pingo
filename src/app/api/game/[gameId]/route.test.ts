@@ -58,6 +58,8 @@ describe("/api/game/[gameId] PUT", () => {
       expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000), // 24 hours from now
       isPublic: false,
       isPhotoSharingEnabled: true,
+      skipImageCheck: false,
+      isShuffleEnabled: false,
       requiredBingoLines: 1,
       confidenceThreshold: 0.5,
       maxSubmissionsPerUser: 30,

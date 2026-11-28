@@ -12,6 +12,23 @@ import type { Cell, CellState, PlayerBoard } from "@/types/schema";
 import { detectCompletedLines } from "./bingo-logic";
 import { shuffleBoardCells } from "./board-utils";
 
+// Fixed ULIDs keep fixtures valid against playerBoardSchema / cellStateSchema
+const TEST_USER_ID = "01J9Z8Y7X6W5V4T3S2R1Q0P9N8";
+const TEST_SUBMISSION_ID = "01J9Z8Y7X6W5V4T3S2R1Q0P9N9";
+
+// Centralized so fixtures follow CellState changes in one place
+function closedCellState(): CellState {
+  return { isOpen: false, openedAt: null, openedBySubmissionId: null };
+}
+
+function openedCellState(): CellState {
+  return {
+    isOpen: true,
+    openedAt: new Date(),
+    openedBySubmissionId: TEST_SUBMISSION_ID,
+  };
+}
+
 /**
  * Create a test player board with standard 5x5 layout
  * All cells are closed by default except the FREE center cell
@@ -35,14 +52,13 @@ function createTestPlayerBoard(): PlayerBoard {
 
       // Initialize cell state (FREE cells are always open)
       if (!isFree) {
-        cellStates[cellId] = {
-          isOpen: false,
-        };
+        cellStates[cellId] = closedCellState();
       }
     }
   }
 
   return {
+    userId: TEST_USER_ID,
     cells,
     cellStates,
     completedLines: [],
@@ -60,13 +76,12 @@ function createShuffledPlayerBoard(): PlayerBoard {
   const cellStates: Record<string, CellState> = {};
   for (const cell of shuffledCells) {
     if (!cell.isFree) {
-      cellStates[cell.id] = {
-        isOpen: false,
-      };
+      cellStates[cell.id] = closedCellState();
     }
   }
 
   return {
+    userId: TEST_USER_ID,
     cells: shuffledCells,
     cellStates,
     completedLines: [],
@@ -86,10 +101,7 @@ function openCellsAtPositions(
       (c) => c.position.x === pos.x && c.position.y === pos.y,
     );
     if (cell && !cell.isFree) {
-      playerBoard.cellStates[cell.id] = {
-        isOpen: true,
-        openedAt: new Date(),
-      };
+      playerBoard.cellStates[cell.id] = openedCellState();
     }
   }
 }
@@ -101,10 +113,7 @@ function openCellsAtPositions(
 function openCellsByIds(playerBoard: PlayerBoard, cellIds: string[]): void {
   for (const cellId of cellIds) {
     if (playerBoard.cellStates[cellId]) {
-      playerBoard.cellStates[cellId] = {
-        isOpen: true,
-        openedAt: new Date(),
-      };
+      playerBoard.cellStates[cellId] = openedCellState();
     }
   }
 }
@@ -364,14 +373,17 @@ describe("detectCompletedLines", () => {
 
       // Find the FREE cell
       const freeCell = playerBoard.cells.find((c) => c.isFree);
-      expect(freeCell).toBeDefined();
-      expect(freeCell?.position).toEqual({
+      // expect().toBeDefined() does not narrow the type, so guard explicitly
+      if (!freeCell) {
+        throw new Error("Test board must contain a FREE cell");
+      }
+      expect(freeCell.position).toEqual({
         x: BOARD_CENTER_COORD,
         y: BOARD_CENTER_COORD,
       });
 
       // FREE cell should not have a cellState entry (or it's ignored)
-      expect(playerBoard.cellStates[freeCell?.id]).toBeUndefined();
+      expect(playerBoard.cellStates[freeCell.id]).toBeUndefined();
 
       // Complete middle row (contains FREE cell)
       openCellsAtPositions(playerBoard, [
@@ -548,10 +560,7 @@ describe("detectCompletedLines", () => {
       // Open all cells
       for (const cell of playerBoard.cells) {
         if (!cell.isFree) {
-          playerBoard.cellStates[cell.id] = {
-            isOpen: true,
-            openedAt: new Date(),
-          };
+          playerBoard.cellStates[cell.id] = openedCellState();
         }
       }
 

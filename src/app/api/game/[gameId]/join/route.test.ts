@@ -2,7 +2,9 @@ import type { DecodedIdToken } from "firebase-admin/auth";
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { MAX_GAMES_PER_USER, MAX_PARTICIPANTS_PER_GAME } from "@/lib/constants";
-import type { Game, User } from "@/types/schema";
+import { createMockGame } from "@/test/helpers/fixtures";
+import { GameStatus } from "@/types/common";
+import type { User } from "@/types/schema";
 import { POST } from "./route";
 
 // Mock types - include all required fields
@@ -26,38 +28,6 @@ type MockUser = Pick<
       | "lastLoginAt"
       | "gameHistory"
       | "isTestUser"
-    >
-  >;
-type MockGame = Pick<
-  Game,
-  | "id"
-  | "title"
-  | "theme"
-  | "creatorId"
-  | "expiresAt"
-  | "isPublic"
-  | "isPhotoSharingEnabled"
-  | "requiredBingoLines"
-  | "confidenceThreshold"
-  | "maxSubmissionsPerUser"
-  | "status"
-  | "createdAt"
-> &
-  Partial<
-    Omit<
-      Game,
-      | "id"
-      | "title"
-      | "theme"
-      | "creatorId"
-      | "expiresAt"
-      | "isPublic"
-      | "isPhotoSharingEnabled"
-      | "requiredBingoLines"
-      | "confidenceThreshold"
-      | "maxSubmissionsPerUser"
-      | "status"
-      | "createdAt"
     >
   >;
 
@@ -231,12 +201,14 @@ describe("POST /api/game/[gameId]/join", () => {
     const expiredDate = new Date();
     expiredDate.setDate(expiredDate.getDate() - 1);
 
-    vi.mocked(AdminGameService.getGame).mockResolvedValue({
-      id: "ABC123",
-      title: "Test Game",
-      expiresAt: expiredDate,
-      createdAt: new Date(),
-    } as MockGame);
+    vi.mocked(AdminGameService.getGame).mockResolvedValue(
+      createMockGame({
+        id: "ABC123",
+        title: "Test Game",
+        expiresAt: expiredDate,
+        createdAt: new Date(),
+      }),
+    );
 
     const request = new NextRequest("http://localhost/api/game/ABC123/join", {
       method: "POST",
@@ -279,20 +251,22 @@ describe("POST /api/game/[gameId]/join", () => {
     const futureDate = new Date();
     futureDate.setDate(futureDate.getDate() + 1);
 
-    vi.mocked(AdminGameService.getGame).mockResolvedValue({
-      id: "ABC123",
-      title: "Test Game",
-      theme: "Test Theme",
-      creatorId: "creator-id",
-      expiresAt: futureDate,
-      isPublic: true,
-      isPhotoSharingEnabled: true,
-      requiredBingoLines: 1,
-      confidenceThreshold: 0.7,
-      maxSubmissionsPerUser: 100,
-      status: "active" as const,
-      createdAt: new Date(),
-    } as MockGame);
+    vi.mocked(AdminGameService.getGame).mockResolvedValue(
+      createMockGame({
+        id: "ABC123",
+        title: "Test Game",
+        theme: "Test Theme",
+        creatorId: "creator-id",
+        expiresAt: futureDate,
+        isPublic: true,
+        isPhotoSharingEnabled: true,
+        requiredBingoLines: 1,
+        confidenceThreshold: 0.7,
+        maxSubmissionsPerUser: 100,
+        status: GameStatus.ACTIVE,
+        createdAt: new Date(),
+      }),
+    );
 
     // Mock already participating with existing participation data
     vi.mocked(getFirestore).mockReturnValue({
@@ -373,20 +347,22 @@ describe("POST /api/game/[gameId]/join", () => {
     const futureDate = new Date();
     futureDate.setDate(futureDate.getDate() + 1);
 
-    vi.mocked(AdminGameService.getGame).mockResolvedValue({
-      id: "ABC123",
-      title: "Test Game",
-      theme: "Test Theme",
-      creatorId: "creator-id",
-      expiresAt: futureDate,
-      isPublic: true,
-      isPhotoSharingEnabled: true,
-      requiredBingoLines: 1,
-      confidenceThreshold: 0.7,
-      maxSubmissionsPerUser: 100,
-      status: "active" as const,
-      createdAt: new Date(),
-    } as MockGame);
+    vi.mocked(AdminGameService.getGame).mockResolvedValue(
+      createMockGame({
+        id: "ABC123",
+        title: "Test Game",
+        theme: "Test Theme",
+        creatorId: "creator-id",
+        expiresAt: futureDate,
+        isPublic: true,
+        isPhotoSharingEnabled: true,
+        requiredBingoLines: 1,
+        confidenceThreshold: 0.7,
+        maxSubmissionsPerUser: 100,
+        status: GameStatus.ACTIVE,
+        createdAt: new Date(),
+      }),
+    );
 
     // Mock user not yet participating
     vi.mocked(getFirestore).mockReturnValue({
@@ -468,20 +444,22 @@ describe("POST /api/game/[gameId]/join", () => {
     const futureDate = new Date();
     futureDate.setDate(futureDate.getDate() + 1);
 
-    vi.mocked(AdminGameService.getGame).mockResolvedValue({
-      id: "ABC123",
-      title: "Test Game",
-      theme: "Test Theme",
-      creatorId: "creator-id",
-      expiresAt: futureDate,
-      isPublic: true,
-      isPhotoSharingEnabled: true,
-      requiredBingoLines: 1,
-      confidenceThreshold: 0.7,
-      maxSubmissionsPerUser: 100,
-      status: "active" as const,
-      createdAt: new Date(),
-    } as MockGame);
+    vi.mocked(AdminGameService.getGame).mockResolvedValue(
+      createMockGame({
+        id: "ABC123",
+        title: "Test Game",
+        theme: "Test Theme",
+        creatorId: "creator-id",
+        expiresAt: futureDate,
+        isPublic: true,
+        isPhotoSharingEnabled: true,
+        requiredBingoLines: 1,
+        confidenceThreshold: 0.7,
+        maxSubmissionsPerUser: 100,
+        status: GameStatus.ACTIVE,
+        createdAt: new Date(),
+      }),
+    );
 
     // Mock user not yet participating
     vi.mocked(getFirestore).mockReturnValue({
@@ -563,20 +541,22 @@ describe("POST /api/game/[gameId]/join", () => {
     const futureDate = new Date();
     futureDate.setDate(futureDate.getDate() + 1);
 
-    vi.mocked(AdminGameService.getGame).mockResolvedValue({
-      id: "ABC123",
-      title: "Test Game",
-      theme: "Test Theme",
-      creatorId: "creator-id",
-      expiresAt: futureDate,
-      isPublic: true,
-      isPhotoSharingEnabled: true,
-      requiredBingoLines: 1,
-      confidenceThreshold: 0.7,
-      maxSubmissionsPerUser: 100,
-      status: "active" as const,
-      createdAt: new Date(),
-    } as MockGame);
+    vi.mocked(AdminGameService.getGame).mockResolvedValue(
+      createMockGame({
+        id: "ABC123",
+        title: "Test Game",
+        theme: "Test Theme",
+        creatorId: "creator-id",
+        expiresAt: futureDate,
+        isPublic: true,
+        isPhotoSharingEnabled: true,
+        requiredBingoLines: 1,
+        confidenceThreshold: 0.7,
+        maxSubmissionsPerUser: 100,
+        status: GameStatus.ACTIVE,
+        createdAt: new Date(),
+      }),
+    );
 
     const request = new NextRequest("http://localhost/api/game/ABC123/join", {
       method: "POST",
@@ -627,20 +607,22 @@ describe("POST /api/game/[gameId]/join", () => {
     const futureDate = new Date();
     futureDate.setDate(futureDate.getDate() + 1);
 
-    vi.mocked(AdminGameService.getGame).mockResolvedValue({
-      id: "ABC123",
-      title: "Test Game",
-      theme: "Test Theme",
-      creatorId: "creator-id",
-      expiresAt: futureDate,
-      isPublic: true,
-      isPhotoSharingEnabled: true,
-      requiredBingoLines: 1,
-      confidenceThreshold: 0.7,
-      maxSubmissionsPerUser: 100,
-      status: "active" as const,
-      createdAt: new Date(),
-    } as MockGame);
+    vi.mocked(AdminGameService.getGame).mockResolvedValue(
+      createMockGame({
+        id: "ABC123",
+        title: "Test Game",
+        theme: "Test Theme",
+        creatorId: "creator-id",
+        expiresAt: futureDate,
+        isPublic: true,
+        isPhotoSharingEnabled: true,
+        requiredBingoLines: 1,
+        confidenceThreshold: 0.7,
+        maxSubmissionsPerUser: 100,
+        status: GameStatus.ACTIVE,
+        createdAt: new Date(),
+      }),
+    );
 
     // Mock user not yet participating
     vi.mocked(getFirestore).mockReturnValue({
@@ -714,20 +696,22 @@ describe("POST /api/game/[gameId]/join", () => {
     const futureDate = new Date();
     futureDate.setDate(futureDate.getDate() + 1);
 
-    vi.mocked(AdminGameService.getGame).mockResolvedValue({
-      id: "ABC123",
-      title: "Test Game",
-      theme: "Test Theme",
-      creatorId: "creator-id",
-      expiresAt: futureDate,
-      isPublic: true,
-      isPhotoSharingEnabled: true,
-      requiredBingoLines: 1,
-      confidenceThreshold: 0.7,
-      maxSubmissionsPerUser: 100,
-      status: "active" as const,
-      createdAt: new Date(),
-    } as MockGame);
+    vi.mocked(AdminGameService.getGame).mockResolvedValue(
+      createMockGame({
+        id: "ABC123",
+        title: "Test Game",
+        theme: "Test Theme",
+        creatorId: "creator-id",
+        expiresAt: futureDate,
+        isPublic: true,
+        isPhotoSharingEnabled: true,
+        requiredBingoLines: 1,
+        confidenceThreshold: 0.7,
+        maxSubmissionsPerUser: 100,
+        status: GameStatus.ACTIVE,
+        createdAt: new Date(),
+      }),
+    );
 
     // Mock user not yet participating
     vi.mocked(getFirestore).mockReturnValue({
@@ -805,20 +789,22 @@ describe("POST /api/game/[gameId]/join", () => {
     const futureDate = new Date();
     futureDate.setDate(futureDate.getDate() + 1);
 
-    vi.mocked(AdminGameService.getGame).mockResolvedValue({
-      id: "ABC123",
-      title: "Test Game",
-      theme: "Test Theme",
-      creatorId: "creator-id",
-      expiresAt: futureDate,
-      isPublic: true,
-      isPhotoSharingEnabled: true,
-      requiredBingoLines: 1,
-      confidenceThreshold: 0.7,
-      maxSubmissionsPerUser: 100,
-      status: "active" as const,
-      createdAt: new Date(),
-    } as MockGame);
+    vi.mocked(AdminGameService.getGame).mockResolvedValue(
+      createMockGame({
+        id: "ABC123",
+        title: "Test Game",
+        theme: "Test Theme",
+        creatorId: "creator-id",
+        expiresAt: futureDate,
+        isPublic: true,
+        isPhotoSharingEnabled: true,
+        requiredBingoLines: 1,
+        confidenceThreshold: 0.7,
+        maxSubmissionsPerUser: 100,
+        status: GameStatus.ACTIVE,
+        createdAt: new Date(),
+      }),
+    );
 
     // Mock user not yet participating
     vi.mocked(getFirestore).mockReturnValue({

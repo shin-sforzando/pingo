@@ -24,6 +24,12 @@ vi.mock("@/lib/firebase/client", () => ({
   },
 }));
 
+// Firebase types `currentUser` as readonly, but the mocked `auth` above is a plain
+// object, so tests swap the signed-in user through this explicitly mutable view
+const mockAuth = firebaseClient.auth as unknown as {
+  currentUser: { getIdToken: () => Promise<string> } | null;
+};
+
 describe("useAuthenticatedFetch", () => {
   const mockIdToken = "mock-id-token-123";
 
@@ -32,9 +38,9 @@ describe("useAuthenticatedFetch", () => {
     vi.clearAllMocks();
 
     // Setup default mock for authenticated user
-    vi.mocked(firebaseClient.auth).currentUser = {
+    mockAuth.currentUser = {
       getIdToken: vi.fn().mockResolvedValue(mockIdToken),
-    } as unknown as typeof firebaseClient.auth.currentUser;
+    };
 
     // Mock global fetch
     global.fetch = vi.fn();
@@ -53,7 +59,7 @@ describe("useAuthenticatedFetch", () => {
     });
 
     it("should return null when no user is authenticated", async () => {
-      vi.mocked(firebaseClient.auth).currentUser = null;
+      mockAuth.currentUser = null;
 
       const { result } = renderHook(() => useAuthenticatedFetch());
 
@@ -67,9 +73,9 @@ describe("useAuthenticatedFetch", () => {
         .spyOn(console, "error")
         .mockImplementation(() => {});
       const mockError = new Error("Token retrieval failed");
-      vi.mocked(firebaseClient.auth).currentUser = {
+      mockAuth.currentUser = {
         getIdToken: vi.fn().mockRejectedValue(mockError),
-      } as unknown as typeof firebaseClient.auth.currentUser;
+      };
 
       const { result } = renderHook(() => useAuthenticatedFetch());
 
@@ -134,7 +140,7 @@ describe("useAuthenticatedFetch", () => {
     });
 
     it("should throw error when user is not authenticated", async () => {
-      vi.mocked(firebaseClient.auth).currentUser = null;
+      mockAuth.currentUser = null;
 
       const { result } = renderHook(() => useAuthenticatedFetch());
 
@@ -149,9 +155,9 @@ describe("useAuthenticatedFetch", () => {
       const consoleSpy = vi
         .spyOn(console, "error")
         .mockImplementation(() => {});
-      vi.mocked(firebaseClient.auth).currentUser = {
+      mockAuth.currentUser = {
         getIdToken: vi.fn().mockRejectedValue(new Error("Token error")),
-      } as unknown as typeof firebaseClient.auth.currentUser;
+      };
 
       const { result } = renderHook(() => useAuthenticatedFetch());
 
