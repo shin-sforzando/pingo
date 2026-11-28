@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { AdminGameBoardService } from "@/lib/firebase/admin-collections";
+import { logger } from "@/lib/logger";
 import type { ApiResponse } from "@/types/common";
 import type { GameBoard } from "@/types/schema";
 
@@ -47,7 +48,7 @@ export async function GET(
       data: gameBoard,
     });
   } catch (error) {
-    console.error("Error fetching game board:", error);
+    logger.error("Error fetching game board", { error });
     return NextResponse.json(
       {
         success: false,

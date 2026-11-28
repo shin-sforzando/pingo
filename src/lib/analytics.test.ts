@@ -182,10 +182,9 @@ describe("analytics", () => {
       });
 
       trackEvent("image_no_match", { game_id: "test-game" });
-      expect(consoleErrorSpy).toHaveBeenCalledWith(
-        "Analytics tracking error:",
-        expect.any(Error),
-      );
+      expect(consoleErrorSpy).toHaveBeenCalledWith("Analytics tracking error", {
+        error: expect.any(Error),
+      });
 
       consoleErrorSpy.mockRestore();
     });

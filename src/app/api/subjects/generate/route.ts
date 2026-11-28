@@ -3,6 +3,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import type { Locale } from "@/i18n/config";
 import { GEMINI_MODEL, GEMINI_THINKING_BUDGET } from "@/lib/constants";
+import { logger } from "@/lib/logger";
 import { getUserLocale } from "@/services/locale";
 
 const generateSubjectsSchema = z.object({
@@ -36,8 +37,6 @@ const responseSchema = {
 
 const getPromptTemplate = (params: GenerateSubjectsRequest) => {
   const { title, theme, language, numberOfCandidates } = params;
-  console.log("ℹ️ XXX: ~ route.ts ~ getPromptTemplate ~ params:", params);
-
   return `You are an expert in suggesting specific objects or subjects suitable for a photo bingo game based on the given criteria.
 Suggest **${numberOfCandidates}** distinct objects or subjects that can be photographed at the specified title and theme.
 
@@ -80,7 +79,7 @@ export async function POST(request: NextRequest) {
       userLocale = (await getUserLocale()) as Locale;
     } catch (_error) {
       // If getUserLocale fails, use default Japanese
-      console.warn("Failed to get user locale, using default Japanese");
+      logger.warn("Failed to get user locale, using default Japanese");
     }
 
     const params = {
@@ -112,8 +111,6 @@ export async function POST(request: NextRequest) {
     });
 
     const text = result.text;
-    console.log("ℹ️ XXX: ~ route.ts ~ POST ~ AI Response:", text);
-
     if (!text) {
       return NextResponse.json(
         { error: "Empty response from AI" },
@@ -147,9 +144,7 @@ export async function POST(request: NextRequest) {
         candidates = candidates.filter((candidate: string) => {
           const lower = candidate.toLowerCase();
           if (seen.has(lower)) {
-            console.warn(
-              `Removing duplicate candidate: "${candidate}" (duplicate of existing)`,
-            );
+            logger.warn("Removing duplicate candidate", { candidate });
             return false;
           }
           seen.add(lower);
@@ -160,15 +155,16 @@ export async function POST(request: NextRequest) {
 
         // Warn if we have fewer candidates than requested
         if (candidates.length < params.numberOfCandidates) {
-          console.warn(
-            `Generated only ${candidates.length} valid candidates (requested ${params.numberOfCandidates})`,
-          );
+          logger.warn("Generated fewer valid candidates than requested", {
+            generated: candidates.length,
+            requested: params.numberOfCandidates,
+          });
         }
       }
 
       return NextResponse.json(jsonResponse);
     } catch (parseError) {
-      console.error("parseError:", parseError);
+      logger.error("Failed to parse AI response", { error: parseError });
       // This should be rare with structured output, but keep as fallback
       return NextResponse.json(
         { error: "Failed to parse AI response", rawResponse: text },
@@ -176,7 +172,7 @@ export async function POST(request: NextRequest) {
       );
     }
   } catch (error) {
-    console.error("Error generating subjects:", error);
+    logger.error("Error generating subjects", { error });
     return NextResponse.json(
       { error: "Failed to generate subjects" },
       { status: 500 },

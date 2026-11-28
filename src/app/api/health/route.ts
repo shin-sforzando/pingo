@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { logger } from "@/lib/logger";
 import { dateToISOString } from "@/types/firestore";
 
 export async function GET() {
@@ -19,7 +20,7 @@ export async function GET() {
     };
     return NextResponse.json(healthStatus);
   } catch (error) {
-    console.error("Error fetching health status:", error);
+    logger.error("Error fetching health status", { error });
     return NextResponse.json(
       { status: "error", message: "Failed to retrieve health status" },
       { status: 500 },

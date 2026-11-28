@@ -6,6 +6,7 @@ import {
   AdminGameService,
   AdminUserService,
 } from "@/lib/firebase/admin-collections";
+import { logger } from "@/lib/logger";
 import type { ApiResponse } from "@/types/common";
 import type { Game } from "@/types/schema";
 
@@ -106,7 +107,7 @@ export async function GET(request: Request): Promise<
       data: { games: availableGames },
     });
   } catch (error) {
-    console.error("Error fetching public games:", error);
+    logger.error("Error fetching public games", { error });
     return NextResponse.json(
       {
         success: false,

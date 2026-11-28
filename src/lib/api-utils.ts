@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { logger } from "@/lib/logger";
 
 export async function withErrorHandling<T>(
   operation: () => Promise<T>,
@@ -7,7 +8,7 @@ export async function withErrorHandling<T>(
   try {
     return await operation();
   } catch (error) {
-    console.error(`${errorMessage}:`, error);
+    logger.error(errorMessage, { error });
     return NextResponse.json({ error: errorMessage }, { status: 500 });
   }
 }

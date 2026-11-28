@@ -6,6 +6,7 @@ import {
   AdminGameParticipationService,
   AdminSubmissionService,
 } from "@/lib/firebase/admin-collections";
+import { logger } from "@/lib/logger";
 import type { ApiResponse } from "@/types/common";
 import { ProcessingStatus } from "@/types/common";
 import { type Submission, submissionSchema } from "@/types/schema";
@@ -120,7 +121,7 @@ export async function GET(
       data: submission,
     });
   } catch (error) {
-    console.error("Get submission error:", error);
+    logger.error("Get submission error", { error });
     return NextResponse.json(
       {
         success: false,
@@ -319,16 +320,18 @@ export async function PUT(
       updatedSubmission,
     );
 
-    console.log(
-      `ℹ️ XXX: ~ route.ts ~ Updated submission: ${submissionId} in game: ${gameId} by user: ${currentUserId}`,
-    );
+    logger.info("Updated submission", {
+      submissionId,
+      gameId,
+      userId: currentUserId,
+    });
 
     return NextResponse.json({
       success: true,
       data: updatedSubmission,
     });
   } catch (error) {
-    console.error("Update submission error:", error);
+    logger.error("Update submission error", { error });
     return NextResponse.json(
       {
         success: false,

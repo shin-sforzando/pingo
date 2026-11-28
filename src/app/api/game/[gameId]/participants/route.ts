@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { AdminGameParticipationService } from "@/lib/firebase/admin-collections";
+import { logger } from "@/lib/logger";
 import type { ApiResponse } from "@/types/common";
 
 /**
@@ -45,7 +46,7 @@ export async function GET(
       data: participants,
     });
   } catch (error) {
-    console.error("Error fetching participants:", error);
+    logger.error("Error fetching participants", { error });
     return NextResponse.json(
       {
         success: false,

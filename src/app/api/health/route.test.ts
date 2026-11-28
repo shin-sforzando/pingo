@@ -88,9 +88,8 @@ describe("/api/health endpoint", () => {
 
     // Verify console.error was called
     expect(console.error).toHaveBeenCalledTimes(1);
-    expect(console.error).toHaveBeenCalledWith(
-      "Error fetching health status:",
-      expect.any(Error),
-    );
+    expect(console.error).toHaveBeenCalledWith("Error fetching health status", {
+      error: expect.any(Error),
+    });
   });
 });

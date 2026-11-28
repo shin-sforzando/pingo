@@ -7,6 +7,7 @@ import {
   AdminGameService,
   AdminPlayerBoardService,
 } from "@/lib/firebase/admin-collections";
+import { logger } from "@/lib/logger";
 import type { ApiResponse } from "@/types/common";
 import {
   cellStateApiSchema,
@@ -138,7 +139,7 @@ export async function GET(
       data: playerBoard,
     });
   } catch (error) {
-    console.error("Get player board error:", error);
+    logger.error("Get player board error", { error });
     return NextResponse.json(
       {
         success: false,
@@ -315,7 +316,7 @@ export async function PUT(
       data: updatedPlayerBoard,
     });
   } catch (error) {
-    console.error("Update player board error:", error);
+    logger.error("Update player board error", { error });
     return NextResponse.json(
       {
         success: false,

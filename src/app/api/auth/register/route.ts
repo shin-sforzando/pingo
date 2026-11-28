@@ -4,6 +4,7 @@ import { ulid } from "ulid";
 
 import { adminAuth } from "@/lib/firebase/admin";
 import { AdminUserService } from "@/lib/firebase/admin-collections";
+import { logger } from "@/lib/logger";
 import type { ApiResponse } from "@/types/common";
 import type { User } from "@/types/schema";
 import { userCreationSchema } from "@/types/schema";
@@ -87,7 +88,7 @@ export async function POST(
       { status: 201 },
     );
   } catch (error) {
-    console.error("User registration error:", error);
+    logger.error("User registration error", { error });
     return NextResponse.json(
       {
         success: false,

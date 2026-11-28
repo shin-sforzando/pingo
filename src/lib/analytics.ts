@@ -1,3 +1,5 @@
+import { logger } from "@/lib/logger";
+
 /**
  * Google Analytics helper functions
  *
@@ -99,7 +101,7 @@ export function hasUserConsent(): boolean {
     return consent === "granted";
   } catch (error) {
     // If localStorage is not available, assume no consent
-    console.error("Failed to check analytics consent:", error);
+    logger.error("Failed to check analytics consent", { error });
     return false;
   }
 }
@@ -129,7 +131,7 @@ export function setUserConsent(granted: boolean): void {
     // Dispatch custom event to notify same-tab listeners
     window.dispatchEvent(new CustomEvent("pingo:analytics-consent"));
   } catch (error) {
-    console.error("Failed to set analytics consent:", error);
+    logger.error("Failed to set analytics consent", { error });
   }
 }
 
@@ -164,7 +166,7 @@ export function trackEvent<T extends AnalyticsEvent>(
     } catch (error) {
       // Silently fail in production to avoid disrupting user experience
       if (process.env.NODE_ENV === "development") {
-        console.error("Analytics tracking error:", error);
+        logger.error("Analytics tracking error", { error });
       }
     }
   }

@@ -4,6 +4,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { ulid } from "ulid";
 import { z } from "zod";
 import { adminAuth } from "@/lib/firebase/admin";
+import { logger } from "@/lib/logger";
 import { dateToISOString } from "@/types/firestore";
 import { imageSubmissionDataSchema } from "@/types/schema";
 
@@ -97,7 +98,7 @@ export async function POST(request: NextRequest) {
       expiresAt: dateToISOString(new Date(Date.now() + 5 * 60 * 1000)),
     });
   } catch (error) {
-    console.error("Error generating upload URL:", error);
+    logger.error("Error generating upload URL", { error });
 
     if (error instanceof z.ZodError) {
       return NextResponse.json(

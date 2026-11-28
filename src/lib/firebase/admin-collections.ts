@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 /**
  * Admin SDK data access layer with type safety
  * Provides consistent data access patterns for server-side operations
@@ -849,7 +850,7 @@ export namespace AdminTransactionService {
 
       return { success: true };
     } catch (error) {
-      console.error("Transaction failed:", error);
+      logger.error("Transaction failed", { error });
       return {
         success: false,
         error: error instanceof Error ? error.message : "Unknown error",
@@ -915,7 +916,7 @@ export namespace AdminTransactionService {
 
       return { success: true };
     } catch (error) {
-      console.error("Transaction failed:", error);
+      logger.error("Transaction failed", { error });
       return {
         success: false,
         error: error instanceof Error ? error.message : "Unknown error",
@@ -1106,7 +1107,7 @@ export namespace AdminTransactionService {
 
       return { success: true };
     } catch (error) {
-      console.error("Transaction failed:", error);
+      logger.error("Transaction failed", { error });
       return {
         success: false,
         error: error instanceof Error ? error.message : "Unknown error",

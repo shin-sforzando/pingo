@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import type { Cell } from "@/types/schema";
 
 /**
@@ -15,28 +16,19 @@ export function resolveCellId(
   matchedCellId: string | null,
   availableCells: Cell[],
 ): string | null {
-  console.log("ℹ️ XXX: ~ cell-utils.ts ~ resolveCellId called", {
-    matchedCellId,
-    availableCellsCount: availableCells.length,
-  });
-
   if (!matchedCellId) {
-    console.log("ℹ️ XXX: ~ cell-utils.ts ~ matchedCellId is null or undefined");
     return null;
   }
 
   // If it's already in correct format (cell_N), return as-is
   if (matchedCellId.startsWith("cell_")) {
-    console.log("ℹ️ XXX: ~ cell-utils.ts ~ Cell ID already in correct format", {
-      matchedCellId,
-    });
     return matchedCellId;
   }
 
   // If it's in incorrect format (cell-N), normalize to cell_N
   if (matchedCellId.startsWith("cell-")) {
     const normalized = matchedCellId.replace("cell-", "cell_");
-    console.log("ℹ️ XXX: ~ cell-utils.ts ~ Normalized cell-N to cell_N", {
+    logger.debug("Normalized cell-N to cell_N", {
       original: matchedCellId,
       normalized,
     });
@@ -44,30 +36,21 @@ export function resolveCellId(
   }
 
   // Otherwise, treat it as a subject name and search for the cell
-  console.log(
-    "ℹ️ XXX: ~ cell-utils.ts ~ matchedCellId does not look like a cell ID, treating as subject name",
-    { matchedCellId },
-  );
-
   const matchedCell = availableCells.find(
     (cell) => cell.subject === matchedCellId || cell.id === matchedCellId,
   );
 
   if (matchedCell) {
-    console.log("ℹ️ XXX: ~ cell-utils.ts ~ Found matching cell by subject", {
+    logger.debug("Resolved cell ID from subject name", {
       originalMatchedCellId: matchedCellId,
       correctedCellId: matchedCell.id,
-      subject: matchedCell.subject,
     });
     return matchedCell.id;
   }
 
-  console.log("ℹ️ XXX: ~ cell-utils.ts ~ Could not find cell with subject", {
+  logger.debug("Could not resolve cell ID from subject name", {
     matchedCellId,
-    availableCells: availableCells.map((c) => ({
-      id: c.id,
-      subject: c.subject,
-    })),
+    availableCellsCount: availableCells.length,
   });
   return null;
 }

@@ -7,6 +7,7 @@ import {
   AdminGameParticipationService,
   AdminGameService,
 } from "@/lib/firebase/admin-collections";
+import { logger } from "@/lib/logger";
 import type { ApiResponse } from "@/types/common";
 import { dateToISOString } from "@/types/firestore";
 import type { Game } from "@/types/schema";
@@ -41,10 +42,9 @@ const updateGameSchema = gameSchema
  * GET handler for retrieving game data
  */
 export async function GET(
-  request: Request,
+  _request: Request,
   { params }: { params: Promise<{ gameId: string }> },
 ) {
-  console.log("ℹ️ XXX: ~ route.ts ~ request:", request);
   try {
     const { gameId } = await params;
 
@@ -63,7 +63,7 @@ export async function GET(
       data: game,
     });
   } catch (error) {
-    console.error("Error fetching game data:", error);
+    logger.error("Error fetching game data", { error });
     return NextResponse.json(
       { error: "Failed to fetch game data" },
       { status: 500 },
@@ -206,9 +206,7 @@ export async function PUT(
     // Update game using data access layer
     await AdminGameService.updateGame(gameId, updatedGame);
 
-    console.log(
-      `ℹ️ XXX: ~ route.ts ~ Updated game: ${gameId} by user: ${currentUserId}`,
-    );
+    logger.info("Updated game", { gameId, userId: currentUserId });
 
     // Convert Date objects to ISO strings for JSON serialization
     const serializedGame = {
@@ -223,7 +221,7 @@ export async function PUT(
       data: serializedGame as unknown as Game,
     });
   } catch (error) {
-    console.error("Update game error:", error);
+    logger.error("Update game error", { error });
     return NextResponse.json(
       {
         success: false,

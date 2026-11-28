@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import type { ApiResponse } from "@/types/common";
 import type { Game, GameBoard } from "@/types/schema";
 
@@ -28,13 +29,13 @@ export async function getGameData(gameId: string): Promise<Game | null> {
     const result: ApiResponse<Game> = await response.json();
 
     if (!result.success || !result.data) {
-      console.error("API error:", result.error);
+      logger.error("API error", { error: result.error });
       return null;
     }
 
     return result.data;
   } catch (error) {
-    console.error("Error fetching game data:", error);
+    logger.error("Error fetching game data", { error });
     return null;
   }
 }
@@ -58,13 +59,13 @@ export async function getGameBoard(gameId: string): Promise<GameBoard | null> {
     const result: ApiResponse<GameBoard> = await response.json();
 
     if (!result.success || !result.data) {
-      console.error("API error:", result.error);
+      logger.error("API error", { error: result.error });
       return null;
     }
 
     return result.data;
   } catch (error) {
-    console.error("Error fetching game board:", error);
+    logger.error("Error fetching game board", { error });
     return null;
   }
 }
@@ -88,13 +89,13 @@ export async function getParticipants(gameId: string): Promise<Participant[]> {
     const result: ApiResponse<Participant[]> = await response.json();
 
     if (!result.success || !result.data) {
-      console.error("API error:", result.error);
+      logger.error("API error", { error: result.error });
       return [];
     }
 
     return result.data;
   } catch (error) {
-    console.error("Error fetching participants:", error);
+    logger.error("Error fetching participants", { error });
     return [];
   }
 }

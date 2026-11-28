@@ -1,6 +1,7 @@
 import { cert, getApps, initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
+import { logger } from "@/lib/logger";
 
 // Initialize Firebase Admin
 const apps = getApps();
@@ -26,24 +27,19 @@ if (!apps.length) {
           privateKey,
         }),
       });
-      console.log(
-        "ℹ️ XXX: ~ admin.ts ~ Firebase Admin initialized with Secret Manager credentials",
-      );
+      logger.info("Firebase Admin initialized with Secret Manager credentials");
     }
     // For local development, use the service account file
     else if (process.env.GOOGLE_APPLICATION_CREDENTIALS) {
       try {
-        console.log(
-          "ℹ️ XXX: ~ admin.ts ~ Attempting to initialize Firebase Admin with GOOGLE_APPLICATION_CREDENTIALS",
-        );
         initializeApp();
-        console.log(
-          "ℹ️ XXX: ~ admin.ts ~ Firebase Admin initialized with GOOGLE_APPLICATION_CREDENTIALS",
+        logger.info(
+          "Firebase Admin initialized with GOOGLE_APPLICATION_CREDENTIALS",
         );
       } catch (initError) {
-        console.error(
-          "Firebase Admin initialization error with GOOGLE_APPLICATION_CREDENTIALS:",
-          initError,
+        logger.error(
+          "Firebase Admin initialization error with GOOGLE_APPLICATION_CREDENTIALS",
+          { error: initError },
         );
         throw initError;
       }
@@ -51,7 +47,7 @@ if (!apps.length) {
       throw new Error("Firebase credentials not found");
     }
   } catch (error) {
-    console.error("Firebase Admin initialization error:", error);
+    logger.error("Firebase Admin initialization error", { error });
     // In production, we might want to handle this more gracefully
     // For now, we'll let the error propagate to crash the app
     // This ensures we don't run with improper authentication
