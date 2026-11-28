@@ -68,13 +68,8 @@ export const TEMPORARY_GAME_RESTRICTIONS = {
   forceSubjectsCheckEnabled: false,
   forceImageCheckEnabled: true,
 
-  // Confidence threshold limits
-  minConfidenceThreshold: 0.3, // Changed from 0.0
-  maxConfidenceThreshold: 0.9, // Changed from 1.0
-
   // Max submissions per user
   fixedMaxSubmissions: true,
-  maxSubmissionsValue: 30,
 } as const;
 
 /**
