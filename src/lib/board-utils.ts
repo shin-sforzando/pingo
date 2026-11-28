@@ -1,8 +1,57 @@
 /**
  * Board utility functions
  */
-import { BOARD_CENTER_COORD, BOARD_SIZE, TOTAL_CELLS } from "@/lib/constants";
+import {
+  BOARD_CENTER_COORD,
+  BOARD_SIZE,
+  CENTER_CELL_INDEX,
+  NON_FREE_CELLS,
+  TOTAL_CELLS,
+} from "@/lib/constants";
 import type { Cell } from "@/types/schema";
+
+/**
+ * Build the full 5x5 board from subject texts in row-major order.
+ *
+ * Always returns TOTAL_CELLS cells with the FREE cell at the center, so the
+ * board preview can be derived from subjects instead of kept in sync by hand.
+ * Only the first NON_FREE_CELLS subjects are used; missing ones become empty
+ * cells, so a partially filled subject list still renders a complete board.
+ *
+ * @param subjectTexts Subject texts in display order
+ * @returns 25 cells with ids `cell_0`..`cell_24`
+ */
+export function buildBoardCells(subjectTexts: readonly string[]): Cell[] {
+  const boardSubjects = subjectTexts.slice(0, NON_FREE_CELLS);
+  const cells: Cell[] = [];
+
+  for (let y = 0; y < BOARD_SIZE; y++) {
+    for (let x = 0; x < BOARD_SIZE; x++) {
+      const index = y * BOARD_SIZE + x;
+
+      if (x === BOARD_CENTER_COORD && y === BOARD_CENTER_COORD) {
+        cells.push({
+          id: `cell_${index}`,
+          position: { x, y },
+          subject: "FREE",
+          isFree: true,
+        });
+        continue;
+      }
+
+      // Subjects skip the center slot, so indices after it shift back by one
+      const subjectIndex = index < CENTER_CELL_INDEX ? index : index - 1;
+      cells.push({
+        id: `cell_${index}`,
+        position: { x, y },
+        subject: boardSubjects[subjectIndex] ?? "",
+        isFree: false,
+      });
+    }
+  }
+
+  return cells;
+}
 
 /**
  * Shuffle board cells using Fisher-Yates algorithm

@@ -31,6 +31,13 @@ export const GEMINI_MODEL = "gemini-2.5-flash";
 export const GEMINI_THINKING_BUDGET = 0;
 
 /**
+ * Number of subject candidates requested from AI generation.
+ * More than NON_FREE_CELLS so duplicates can be dropped and extras remain
+ * for the creator to swap in.
+ */
+export const SUBJECT_CANDIDATES_TO_GENERATE = 30;
+
+/**
  * Bingo board configuration
  */
 export const BOARD_SIZE = 5;

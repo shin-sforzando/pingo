@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { format } from "date-fns";
 import { CalendarIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useId, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { type Resolver, type SubmitHandler, useForm } from "react-hook-form";
 import { AuthGuard } from "@/components/auth/AuthGuard";
 import { BingoBoard } from "@/components/game/BingoBoard";
@@ -32,10 +32,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { TranslatedFormMessage } from "@/components/ui/translated-form-message";
 import { useAuth } from "@/contexts/AuthContext";
 import { trackGameCreated } from "@/lib/analytics";
+import { buildBoardCells } from "@/lib/board-utils";
 import {
-  BOARD_CENTER_COORD,
   BOARD_SIZE,
-  CENTER_CELL_INDEX,
   DEFAULT_GAME_EXPIRATION_DAYS,
   FIXED_MAX_SUBMISSIONS_PER_USER,
   MAX_CONFIDENCE_THRESHOLD,
@@ -43,12 +42,13 @@ import {
   MAX_GAMES_PER_USER,
   MIN_CONFIDENCE_THRESHOLD,
   NON_FREE_CELLS,
+  SUBJECT_CANDIDATES_TO_GENERATE,
   TEMPORARY_GAME_RESTRICTIONS,
 } from "@/lib/constants";
 import { auth } from "@/lib/firebase/client";
 import { logger } from "@/lib/logger";
 import { cn } from "@/lib/utils";
-import type { Cell, GameCreationData } from "@/types/schema";
+import type { GameCreationData } from "@/types/schema";
 import { gameCreationSchema } from "@/types/schema";
 
 // Use the existing gameCreationSchema
@@ -67,8 +67,11 @@ export default function CreateGamePage() {
   const [isGeneratingSubjects, setIsGeneratingSubjects] = useState(false);
   const [generationError, setGenerationError] = useState<string | null>(null);
 
-  // State for cells (bingo board)
-  const [cells, setCells] = useState<Cell[]>([]);
+  // Derived from subjects so the board preview can never drift out of sync
+  const cells = useMemo(
+    () => buildBoardCells(subjects.map((subject) => subject.text)),
+    [subjects],
+  );
 
   // State for skipping subjects check (UI-only, not persisted)
   const [skipSubjectsCheck, setSkipSubjectsCheck] = useState(false);
@@ -130,7 +133,7 @@ export default function CreateGamePage() {
         body: JSON.stringify({
           title,
           theme,
-          numberOfCandidates: 30, // Request more than needed to have extras
+          numberOfCandidates: SUBJECT_CANDIDATES_TO_GENERATE,
         }),
       });
 
@@ -173,9 +176,6 @@ export default function CreateGamePage() {
       // Append new subjects to existing ones
       const updatedSubjects = [...subjects, ...newSubjectObjects];
       setSubjects(updatedSubjects);
-
-      // Update cells for the bingo board
-      updateCells(updatedSubjects);
     } catch (error) {
       logger.error("Error generating subjects", { error });
       setGenerationError(
@@ -189,65 +189,10 @@ export default function CreateGamePage() {
   };
 
   /**
-   * Update cells for the bingo board based on subjects
-   */
-  const updateCells = (subjectList: Subject[]) => {
-    // Take the first NON_FREE_CELLS subjects (or fewer if not enough)
-    const boardSubjects = subjectList.slice(0, NON_FREE_CELLS);
-
-    // Create cells array
-    const newCells: Cell[] = [];
-
-    // Add cells in row-major order
-    for (let y = 0; y < BOARD_SIZE; y++) {
-      for (let x = 0; x < BOARD_SIZE; x++) {
-        const index = y * BOARD_SIZE + x;
-        const isCenterCell =
-          x === BOARD_CENTER_COORD && y === BOARD_CENTER_COORD;
-
-        // Center cell is always FREE
-        if (isCenterCell) {
-          newCells.push({
-            id: `cell_${index}`,
-            position: { x, y },
-            subject: "FREE",
-            isFree: true,
-          });
-          continue;
-        }
-
-        // Calculate the subject index (accounting for the FREE cell)
-        const subjectIndex = index < CENTER_CELL_INDEX ? index : index - 1;
-
-        // Add the cell with the subject (if available)
-        if (subjectIndex < boardSubjects.length) {
-          newCells.push({
-            id: `cell_${index}`,
-            position: { x, y },
-            subject: boardSubjects[subjectIndex].text,
-            isFree: false,
-          });
-        } else {
-          // Empty cell if not enough subjects
-          newCells.push({
-            id: `cell_${index}`,
-            position: { x, y },
-            subject: "",
-            isFree: false,
-          });
-        }
-      }
-    }
-
-    setCells(newCells);
-  };
-
-  /**
    * Handle subjects change from SubjectList component
    */
   const handleSubjectsChange = (newSubjects: Subject[]) => {
     setSubjects(newSubjects);
-    updateCells(newSubjects);
   };
 
   // State for form submission
@@ -329,7 +274,6 @@ export default function CreateGamePage() {
 
             // Update subjects with error messages
             setSubjects(updatedSubjects);
-            updateCells(updatedSubjects);
 
             return;
           }
@@ -379,10 +323,7 @@ export default function CreateGamePage() {
         const errorCode = errorData.error?.code;
         const errorMessage = errorData.error?.message;
 
-        if (
-          errorCode === "MAX_GAMES_REACHED" ||
-          errorMessage?.includes("maximum number of games")
-        ) {
+        if (errorCode === "MAX_GAMES_REACHED") {
           throw new Error(
             t("Game.errors.maxGamesReached", { 0: MAX_GAMES_PER_USER }),
           );
@@ -533,7 +474,6 @@ export default function CreateGamePage() {
                         size="sm"
                         onClick={() => {
                           setSubjects([]);
-                          setCells([]);
                         }}
                       >
                         {t("Game.resetSubjects")}
