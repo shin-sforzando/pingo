@@ -134,6 +134,7 @@ export function HyperText({
       <AnimatePresence>
         {displayText.map((letter, index) => (
           <motion.span
+            // biome-ignore lint/suspicious/noArrayIndexKey: letters are scrambled and may repeat, so the position itself is the element's identity
             key={`${index}-${letter}-${children.charAt(index)}`}
             className={cn("font-mono", letter === " " ? "w-3" : "")}
           >
