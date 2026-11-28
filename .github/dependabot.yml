@@ -12,4 +12,6 @@ updates:
         patterns:
           - "*"
     commit-message:
-      prefix: "chore"
+      # Match the repository's cz-emoji style. The trailing space stops Dependabot
+      # from inserting its own colon, giving "chore: :paperclip: bump ..."
+      prefix: "chore: :paperclip: "
