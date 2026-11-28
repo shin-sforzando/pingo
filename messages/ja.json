@@ -200,7 +200,10 @@
     "titlePlaceholder": "タイトルを入力...",
     "uploadImage": "画像をアップロード",
     "validating": "検証中...",
-    "yourBoard": "あなたのビンゴボード"
+    "yourBoard": "あなたのビンゴボード",
+    "dragToReorderSubject": "ドラッグして被写体を並べ替え",
+    "deleteSubject": "被写体を削除",
+    "submittedImageAlt": "解析のために投稿された画像"
   },
   "Header": {
     "loggedInAs": "ログイン中: ",
@@ -210,7 +213,8 @@
     "notificationsDescription": "最新の通知を表示します",
     "profile": "プロフィール",
     "profileSettings": "プロフィール",
-    "recentGames": "最近のゲーム"
+    "recentGames": "最近のゲーム",
+    "unreadNotifications": "未読の通知があります"
   },
   "HomePage": {
     "createGame": "ゲームを作成",
@@ -287,8 +291,10 @@
     "errors": {
       "fileTooLarge": "ファイルサイズが大きすぎます。20MB未満の画像を選択してください。",
       "processingFailed": "画像の処理に失敗しました",
-      "unsupportedFileType": "サポートされていないファイル形式です。JPEG、PNG、HEIC、またはWebP画像を選択してください。"
+      "unsupportedFileType": "サポートされていないファイル形式です。JPEG、PNG、HEIC、またはWebP画像を選択してください。",
+      "uploadFailed": "アップロードに失敗しました"
     },
+    "previewAlt": "選択した画像のプレビュー",
     "processing": "画像を処理中...",
     "uploadButton": "画像をアップロード",
     "uploading": "アップロード中..."

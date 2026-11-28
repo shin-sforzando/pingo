@@ -44,7 +44,9 @@ describe("NotificationIcon", () => {
       </NextIntlClientProvider>,
     );
 
-    const bellIcon = page.getByRole("button", { name: "Notifications" });
+    const bellIcon = page.getByRole("button", {
+      name: jaMessages.Header.notifications,
+    });
     await expect.element(bellIcon).toBeVisible();
   });
 
@@ -80,7 +82,7 @@ describe("NotificationIcon", () => {
     );
 
     const bellIcon = page.getByRole("button", {
-      name: "You have unread notifications",
+      name: jaMessages.Header.unreadNotifications,
     });
     await expect.element(bellIcon).toBeVisible();
   });
@@ -92,7 +94,9 @@ describe("NotificationIcon", () => {
       </NextIntlClientProvider>,
     );
 
-    const bellIcon = page.getByRole("button", { name: "Notifications" });
+    const bellIcon = page.getByRole("button", {
+      name: jaMessages.Header.notifications,
+    });
     await userEvent.click(bellIcon);
 
     const drawer = page.getByTestId("notification-drawer");
@@ -108,7 +112,9 @@ describe("NotificationIcon", () => {
     );
 
     // Open the drawer
-    const bellIcon = page.getByRole("button", { name: "Notifications" });
+    const bellIcon = page.getByRole("button", {
+      name: jaMessages.Header.notifications,
+    });
     await userEvent.click(bellIcon);
 
     // Click the drawer to close it

@@ -243,7 +243,7 @@ export function ImageUpload({
 
     if (!user) {
       logger.warn("Image upload aborted: no authenticated user", { gameId });
-      onUploadComplete?.(false, undefined, "Authentication required");
+      onUploadComplete?.(false, undefined, t("Common.notAuthenticated"));
       return;
     }
 
@@ -254,7 +254,7 @@ export function ImageUpload({
       const { auth } = await import("@/lib/firebase/client");
       const authToken = await auth.currentUser?.getIdToken();
       if (!authToken) {
-        throw new Error("Failed to get authentication token");
+        throw new Error(t("Auth.errors.missingToken"));
       }
 
       // Prepare submission data
@@ -318,7 +318,9 @@ export function ImageUpload({
       onUploadComplete?.(true, result);
     } catch (error) {
       const errorMessage =
-        error instanceof Error ? error.message : "Upload failed";
+        error instanceof Error
+          ? error.message
+          : t("ImageUpload.errors.uploadFailed");
       logger.warn("Image upload failed", { gameId, error });
 
       // Track upload failure using type-safe error classification
@@ -356,6 +358,7 @@ export function ImageUpload({
     onUploadStart,
     onUploadComplete,
     handleRemove,
+    t,
   ]);
 
   const isInteractive = !disabled && !isUploading;
@@ -403,7 +406,7 @@ export function ImageUpload({
                 <div className="relative mx-auto max-w-xs">
                   <Image
                     src={preview.previewUrl}
-                    alt="Preview"
+                    alt={t("ImageUpload.previewAlt")}
                     width={320}
                     height={240}
                     className="h-auto w-full rounded-lg shadow-sm"

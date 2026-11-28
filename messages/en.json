@@ -200,7 +200,10 @@
     "titlePlaceholder": "Enter game title...",
     "uploadImage": "Upload Image",
     "validating": "Validating...",
-    "yourBoard": "Your Bingo Board"
+    "yourBoard": "Your Bingo Board",
+    "dragToReorderSubject": "Drag to reorder",
+    "deleteSubject": "Delete subject",
+    "submittedImageAlt": "Submitted content for analysis"
   },
   "Header": {
     "loggedInAs": "Logged in as:",
@@ -210,7 +213,8 @@
     "notificationsDescription": "Show your latest notifications",
     "profile": "Profile",
     "profileSettings": "Profile",
-    "recentGames": "Recent Games"
+    "recentGames": "Recent Games",
+    "unreadNotifications": "You have unread notifications"
   },
   "HomePage": {
     "createGame": "Create Game",
@@ -287,8 +291,10 @@
     "errors": {
       "fileTooLarge": "File size too large. Please select an image smaller than 20MB.",
       "processingFailed": "Failed to process image",
-      "unsupportedFileType": "Unsupported file type. Please select a JPEG, PNG, HEIC, or WebP image."
+      "unsupportedFileType": "Unsupported file type. Please select a JPEG, PNG, HEIC, or WebP image.",
+      "uploadFailed": "Upload failed"
     },
+    "previewAlt": "Preview",
     "processing": "Processing image...",
     "uploadButton": "Upload Image",
     "uploading": "Uploading..."

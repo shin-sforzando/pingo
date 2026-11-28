@@ -304,7 +304,7 @@ export default function CreateGamePage() {
       // Get the ID token from Firebase Authentication
       const idToken = await auth.currentUser?.getIdToken();
       if (!idToken) {
-        throw new Error("Not authenticated");
+        throw new Error(t("Common.notAuthenticated"));
       }
 
       const response = await fetch("/api/game/create", {
