@@ -1,5 +1,8 @@
 name: Claude Code
 
+# Based on the official example:
+# https://github.com/anthropics/claude-code-action/blob/main/examples/claude.yml
+
 on:
   issue_comment:
     types: [created]
@@ -19,6 +22,8 @@ jobs:
       (github.event_name == 'issues' && (contains(github.event.issue.body, '@claude') || contains(github.event.issue.title, '@claude')))
     runs-on: ubuntu-latest
     permissions:
+      # read, not the official example's write: per CLAUDE.md, git operations stay
+      # with the user, so Claude answers in comments instead of pushing commits
       contents: read
       pull-requests: write
       issues: write
@@ -26,32 +31,23 @@ jobs:
       actions: read # Required for Claude to read CI results on PRs
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
 
       - name: Run Claude Code
         id: claude
-        uses: anthropics/claude-code-action@v1
+        uses: anthropics/claude-code-action@4411a9e9b0283becf4b924f7bce360fd7756c78c # v1.0.290
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          # Enable progress tracking to post comments on PRs
           track_progress: true
-          # Enable commit signing for security
           use_commit_signing: true
 
-          prompt: |
-            REPO: ${{ github.repository }}
-            PR NUMBER: ${{ github.event.pull_request.number }}
-
-            重要: PRレビューの際は、必ず最新のコミットの内容を確認して回答してください。古いコミットの内容で回答しないよう注意してください。
-            @CLAUDE.md を参照し、プロジェクトの開発方針を理解した上で回答してください。
-            **重要: 全てのコメントは必ず日本語で記述してください。**
-
+          # No `prompt` input on purpose: setting it on comment events switches the
+          # action to agent mode, which ignores the request written after @claude.
+          # Standing instructions go through --append-system-prompt instead.
           claude_args: |
-            --allowedTools "mcp__github_inline_comment__create_inline_comment"
-            --allowedTools "Bash(gh pr comment:*)"
-            --allowedTools "Bash(gh pr diff:*)"
-            --allowedTools "Bash(gh pr list:*)"
-            --allowedTools "Bash(gh pr view:*)"
+            --permission-mode default
+            --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr list:*),Bash(gh pr view:*)"
+            --append-system-prompt "リポジトリの CLAUDE.md を参照し、プロジェクトの開発方針を理解した上で回答してください。PR について回答する際は、必ず該当ファイルの最新の内容を Read で読んでから回答し、過去のコメントの内容だけを根拠にしないでください。全てのコメントは必ず日本語で記述してください。"
