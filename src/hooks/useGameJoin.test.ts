@@ -141,8 +141,8 @@ describe("useGameJoin", () => {
       expect(result.current.error).toBeNull();
       expect(mockRefreshUser).toHaveBeenCalledTimes(1);
       expect(consoleSpy).toHaveBeenCalledWith(
-        "Failed to refresh user after game join:",
-        refreshError,
+        "Failed to refresh user after game join",
+        { gameId: mockGameId, error: refreshError },
       );
 
       consoleSpy.mockRestore();
@@ -232,10 +232,10 @@ describe("useGameJoin", () => {
         expect(result.current.error).toBe("Network connection failed");
       });
       expect(result.current.isJoining).toBe(false);
-      expect(consoleSpy).toHaveBeenCalledWith(
-        "Error joining game:",
-        networkError,
-      );
+      expect(consoleSpy).toHaveBeenCalledWith("Error joining game", {
+        gameId: mockGameId,
+        error: networkError,
+      });
 
       consoleSpy.mockRestore();
     });

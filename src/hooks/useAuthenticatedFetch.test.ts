@@ -83,8 +83,8 @@ describe("useAuthenticatedFetch", () => {
 
       expect(token).toBeNull();
       expect(consoleSpy).toHaveBeenCalledWith(
-        "Failed to get authentication token:",
-        mockError,
+        "Failed to get authentication token",
+        { error: mockError },
       );
 
       consoleSpy.mockRestore();

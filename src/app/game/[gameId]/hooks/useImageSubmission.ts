@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ConfettiRef } from "@/components/magicui/confetti";
+import { logger } from "@/lib/logger";
 import type { ImageSubmissionResult } from "@/types/schema";
 
 type UploadCompleteHandler = (
@@ -32,8 +33,6 @@ export function useImageSubmission({
    * Triggers spectacular fireworks confetti for game completion
    */
   const triggerFireworksConfetti = useCallback(() => {
-    console.log("ℹ️ XXX: ~ useImageSubmission.ts ~ Starting fireworks confetti");
-
     // Clear any existing fireworks interval to prevent multiple concurrent animations
     if (fireworksIntervalRef.current) {
       clearInterval(fireworksIntervalRef.current);
@@ -53,15 +52,10 @@ export function useImageSubmission({
     const randomInRange = (min: number, max: number) =>
       Math.random() * (max - min) + min;
 
-    let intervalCount = 0;
     fireworksIntervalRef.current = window.setInterval(() => {
       const timeLeft = animationEnd - Date.now();
-      intervalCount++;
 
       if (timeLeft <= 0) {
-        console.log("ℹ️ XXX: ~ useImageSubmission.ts ~ Fireworks completed", {
-          totalIntervals: intervalCount,
-        });
         if (fireworksIntervalRef.current) {
           clearInterval(fireworksIntervalRef.current);
           fireworksIntervalRef.current = null;
@@ -93,36 +87,14 @@ export function useImageSubmission({
    */
   const handleUploadComplete: UploadCompleteHandler = useCallback(
     async (success, result, error) => {
-      console.log(
-        "ℹ️ XXX: ~ useImageSubmission.ts ~ handleUploadComplete called",
-        {
-          success,
-          result,
-          error,
-        },
-      );
-
       setIsUploading(false);
 
       if (success && result) {
-        console.log(
-          "ℹ️ XXX: ~ useImageSubmission.ts ~ Upload successful, refreshing data",
-        );
         setSubmissionError(null);
 
         // Check if new lines were completed and trigger confetti
-        console.log(
-          "ℹ️ XXX: ~ useImageSubmission.ts ~ Checking confetti conditions",
-          {
-            newlyCompletedLines: result.newlyCompletedLines,
-            totalCompletedLines: result.totalCompletedLines,
-            requiredBingoLines: result.requiredBingoLines,
-            resultKeys: Object.keys(result),
-          },
-        );
-
         if (result.newlyCompletedLines > 0) {
-          console.log("ℹ️ XXX: ~ useImageSubmission.ts ~ Triggering confetti", {
+          logger.debug("Bingo lines completed", {
             newlyCompletedLines: result.newlyCompletedLines,
             totalCompletedLines: result.totalCompletedLines,
             requiredBingoLines: result.requiredBingoLines,
@@ -138,20 +110,14 @@ export function useImageSubmission({
 
           // Trigger fireworks if game is completed
           if (result.requiredBingoLines <= result.totalCompletedLines) {
-            console.log(
-              "ℹ️ XXX: ~ useImageSubmission.ts ~ Game completed! Triggering fireworks",
-            );
             triggerFireworksConfetti();
           }
         }
 
         // Refresh data to show updated participant stats and submission history
         await Promise.all([refreshParticipants(), refreshSubmissions()]);
-        console.log("ℹ️ XXX: ~ useImageSubmission.ts ~ Data refresh completed");
       } else {
-        console.log("ℹ️ XXX: ~ useImageSubmission.ts ~ Upload failed", {
-          error,
-        });
+        logger.warn("Image upload failed", { error });
         setSubmissionError(error || "Upload failed");
       }
     },
@@ -169,7 +135,6 @@ export function useImageSubmission({
    * Clears previous errors and sets loading state
    */
   const handleUploadStart = useCallback(() => {
-    console.log("ℹ️ XXX: ~ useImageSubmission.ts ~ handleUploadStart called");
     setIsUploading(true);
     setSubmissionError(null);
   }, [setIsUploading]);

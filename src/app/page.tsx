@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuth } from "@/contexts/AuthContext";
+import { logger } from "@/lib/logger";
 
 export default function Home() {
   const t = useTranslations();
@@ -25,12 +26,12 @@ export default function Home() {
 
   // Handle successful login/registration
   const handleAuthSuccess = () => {
-    console.log("ℹ️ XXX: ~ page.tsx ~ Authentication successful");
+    logger.debug("Authentication succeeded");
   };
 
   // Handle auth error
   const handleAuthError = (error: Error) => {
-    console.error("Authentication error:", error);
+    logger.error("Authentication error", { error });
   };
 
   return (

@@ -46,6 +46,7 @@ import {
   TEMPORARY_GAME_RESTRICTIONS,
 } from "@/lib/constants";
 import { auth } from "@/lib/firebase/client";
+import { logger } from "@/lib/logger";
 import { cn } from "@/lib/utils";
 import type { Cell, GameCreationData } from "@/types/schema";
 import { gameCreationSchema } from "@/types/schema";
@@ -109,7 +110,6 @@ export default function CreateGamePage() {
    * Generate subjects using AI based on title and theme
    */
   const generateSubjects = async () => {
-    console.log("ℹ️ XXX: ~ page.tsx ~ generateSubjects called");
     const { title, theme } = form.getValues();
 
     // Validate title and theme
@@ -122,7 +122,6 @@ export default function CreateGamePage() {
     setGenerationError(null);
 
     try {
-      console.log("ℹ️ XXX: ~ page.tsx ~ Calling /api/subjects/generate");
       const response = await fetch("/api/subjects/generate", {
         method: "POST",
         headers: {
@@ -141,8 +140,6 @@ export default function CreateGamePage() {
       }
 
       const data = await response.json();
-      console.log("ℹ️ XXX: ~ page.tsx ~ Generate API response:", data);
-
       if (data.error) {
         throw new Error(data.error);
       }
@@ -160,9 +157,10 @@ export default function CreateGamePage() {
         (text) => !existingTexts.includes(text),
       );
 
-      console.log(
-        `ℹ️ XXX: ~ page.tsx ~ Filtered ${data.candidates.length - uniqueNewCandidates.length} duplicates`,
-      );
+      logger.debug("Filtered duplicate subject candidates", {
+        candidateCount: data.candidates.length,
+        duplicateCount: data.candidates.length - uniqueNewCandidates.length,
+      });
 
       // Create subject objects for the new unique candidates
       const newSubjectObjects: Subject[] = uniqueNewCandidates.map(
@@ -179,7 +177,7 @@ export default function CreateGamePage() {
       // Update cells for the bingo board
       updateCells(updatedSubjects);
     } catch (error) {
-      console.error("Error generating subjects:", error);
+      logger.error("Error generating subjects", { error });
       setGenerationError(
         error instanceof Error
           ? error.message
@@ -260,7 +258,6 @@ export default function CreateGamePage() {
    * Handle form submission
    */
   const onSubmit: SubmitHandler<GameCreateFormValues> = async (data) => {
-    console.log("ℹ️ XXX: ~ page.tsx ~ onSubmit called");
     // Validate that we have enough subjects
     if (subjects.length < NON_FREE_CELLS) {
       setSubmissionError(t("Game.errors.notEnoughValidSubjects"));
@@ -278,9 +275,6 @@ export default function CreateGamePage() {
       // Skip subjects check if requested (for development/testing only)
       if (!skipSubjectsCheck) {
         // Validate only the subjects that will be used in the bingo board
-        console.log(
-          `ℹ️ XXX: ~ page.tsx ~ /api/subjects/check for the first ${NON_FREE_CELLS} subjects`,
-        );
         const checkResponse = await fetch("/api/subjects/check", {
           method: "POST",
           headers: {
@@ -292,7 +286,12 @@ export default function CreateGamePage() {
         });
 
         const checkData = await checkResponse.json();
-        console.log("ℹ️ XXX: ~ page.tsx ~ Check API response:", checkData);
+        logger.debug("Subjects check completed", {
+          ok: checkData.ok,
+          issueCount: Array.isArray(checkData.issues)
+            ? checkData.issues.length
+            : 0,
+        });
 
         if (!checkResponse.ok) {
           throw new Error(checkData.error || t("Game.errors.validationFailed"));
@@ -358,8 +357,6 @@ export default function CreateGamePage() {
       };
 
       // Send request to API
-      console.log("ℹ️ XXX: ~ page.tsx ~ Calling /api/game/create");
-
       // Get the ID token from Firebase Authentication
       const idToken = await auth.currentUser?.getIdToken();
       if (!idToken) {
@@ -409,10 +406,10 @@ export default function CreateGamePage() {
         await refreshUser();
       } catch (refreshErr) {
         // Log but don't fail the creation operation if refresh fails
-        console.error(
-          "Failed to refresh user after game creation:",
-          refreshErr,
-        );
+        logger.error("Failed to refresh user after game creation", {
+          gameId: responseData.data.gameId,
+          error: refreshErr,
+        });
       }
 
       // Track game creation event
@@ -421,7 +418,7 @@ export default function CreateGamePage() {
       // Redirect to game share page
       window.location.href = `/game/${responseData.data.gameId}/share`;
     } catch (error) {
-      console.error("Error creating game:", error);
+      logger.error("Error creating game", { error });
       setSubmissionError(
         error instanceof Error
           ? error.message

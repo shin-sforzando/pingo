@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { logger } from "@/lib/logger";
 import type { User } from "@/types/schema";
 import { useAuthenticatedFetch } from "./useAuthenticatedFetch";
 
@@ -90,7 +91,10 @@ export function useGameParticipation(
     } catch (err) {
       const errorMessage =
         err instanceof Error ? err : new Error("Failed to check participation");
-      console.error("Error checking participation:", errorMessage);
+      logger.error("Error checking participation", {
+        gameId,
+        error: errorMessage,
+      });
       setError(errorMessage);
       setIsParticipating(false);
     } finally {

@@ -4,6 +4,7 @@ import { Languages } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
+import { logger } from "@/lib/logger";
 import { setUserLocale } from "@/services/locale";
 
 export function LanguageSwitcher() {
@@ -23,7 +24,7 @@ export function LanguageSwitcher() {
       // Refresh the page to apply the new locale
       router.refresh();
     } catch (error) {
-      console.error("Failed to switch language:", error);
+      logger.error("Failed to switch language", { error });
     }
   };
 

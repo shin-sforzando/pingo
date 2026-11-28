@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { auth } from "@/lib/firebase/client";
+import { logger } from "@/lib/logger";
 import type { GameInfo, User } from "@/types/schema";
 
 interface UseParticipatingGamesOptions {
@@ -132,10 +133,10 @@ export function useParticipatingGames(
                         }
                       } catch (error) {
                         // Silently fail participant count fetch
-                        console.error(
-                          `Failed to fetch participants for ${gameId}:`,
+                        logger.error("Failed to fetch participants", {
+                          gameId,
                           error,
-                        );
+                        });
                       }
                     }
 
@@ -145,14 +146,14 @@ export function useParticipatingGames(
               }
               // Silently skip games that return 404 or other errors
             } catch (error) {
-              console.error(`Failed to fetch game info for ${gameId}:`, error);
+              logger.error("Failed to fetch game info", { gameId, error });
             }
           }),
         );
 
         setParticipatingGames(games);
       } catch (err) {
-        console.error("Failed to fetch participating games:", err);
+        logger.error("Failed to fetch participating games", { error: err });
         setError(
           err instanceof Error ? err : new Error("Unknown error occurred"),
         );

@@ -1,5 +1,6 @@
 import { useCallback } from "react";
 import { auth } from "@/lib/firebase/client";
+import { logger } from "@/lib/logger";
 
 interface FetchOptions extends Omit<RequestInit, "headers"> {
   headers?: Record<string, string>;
@@ -32,14 +33,14 @@ export function useAuthenticatedFetch(): UseAuthenticatedFetchReturn {
     try {
       const currentUser = auth.currentUser;
       if (!currentUser) {
-        console.warn("No authenticated user found");
+        logger.warn("No authenticated user found");
         return null;
       }
 
       const token = await currentUser.getIdToken();
       return token;
     } catch (error) {
-      console.error("Failed to get authentication token:", error);
+      logger.error("Failed to get authentication token", { error });
       return null;
     }
   }, []);
