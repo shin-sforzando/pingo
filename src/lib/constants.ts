@@ -90,3 +90,11 @@ export const DEFAULT_CONFIDENCE_THRESHOLD = 0.5; // Unchanged
  * Max submissions per user (Issue #158)
  */
 export const FIXED_MAX_SUBMISSIONS_PER_USER = 30;
+
+/**
+ * Upper bound the schemas accept for submissions per user.
+ * Kept separate from FIXED_MAX_SUBMISSIONS_PER_USER: that value is a temporary
+ * product restriction enforced in the app, while this one defines valid data,
+ * so lifting the restriction needs no schema change or data migration.
+ */
+export const MAX_SUBMISSIONS_PER_USER_LIMIT = 100;

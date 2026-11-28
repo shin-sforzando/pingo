@@ -6,6 +6,7 @@ import {
   DEFAULT_CONFIDENCE_THRESHOLD,
   FIXED_MAX_SUBMISSIONS_PER_USER,
   GAME_ID_PATTERN,
+  MAX_SUBMISSIONS_PER_USER_LIMIT,
 } from "@/lib/constants";
 import {
   AcceptanceStatus,
@@ -109,7 +110,7 @@ export const gameParticipationSchema = baseSchema.extend({
   joinedAt: z.date(),
   completedLines: z.int().min(0).max(12),
   lastCompletedAt: z.date().nullable(),
-  submissionCount: z.int().min(0).max(30),
+  submissionCount: z.int().min(0).max(MAX_SUBMISSIONS_PER_USER_LIMIT),
 });
 
 /**
@@ -208,7 +209,7 @@ export const gameSchema = baseSchema.extend({
   maxSubmissionsPerUser: z
     .int()
     .min(1)
-    .max(100)
+    .max(MAX_SUBMISSIONS_PER_USER_LIMIT)
     .default(FIXED_MAX_SUBMISSIONS_PER_USER),
   notes: z.string().optional(),
   status: z.enum(GameStatus).default(GameStatus.ACTIVE),
@@ -250,7 +251,7 @@ export const gameCreationSchema = z.object({
   maxSubmissionsPerUser: z
     .int()
     .min(1)
-    .max(100)
+    .max(MAX_SUBMISSIONS_PER_USER_LIMIT)
     .default(FIXED_MAX_SUBMISSIONS_PER_USER),
   notes: z.string().optional(),
 });
