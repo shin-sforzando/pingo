@@ -2,6 +2,16 @@ import react from "@vitejs/plugin-react";
 import tsconfigPaths from "vite-tsconfig-paths";
 import { coverageConfigDefaults, defineConfig } from "vitest/config";
 
+// Server-side tests must not run under jsdom: gaxios 7 (used by firebase-admin >= 13.7)
+// picks `window.fetch` whenever `window` exists, which breaks OAuth token requests.
+// Shared by the "node" include and the "jsdom" exclude so a test can never run in both or neither.
+const serverTestPatterns = [
+  "src/app/api/**/*.{test,spec}.{js,ts}",
+  "src/lib/firebase/admin.{test,spec}.{js,ts}",
+];
+
+const browserTestPattern = "src/**/*.browser.{test,spec}.{js,ts,jsx,tsx}";
+
 export default defineConfig({
   plugins: [tsconfigPaths(), react()],
   envDir: ".", // Load .env files from root directory
@@ -12,10 +22,22 @@ export default defineConfig({
       {
         extends: true,
         test: {
+          name: "node",
+          environment: "node",
+          include: serverTestPatterns,
+          exclude: [browserTestPattern],
+          setupFiles: ["./vitest.setup.ts"],
+          globalSetup: ["./vitest.global-setup.ts"],
+          testTimeout: 30000, // Increase timeout for Gemini API operations
+        },
+      },
+      {
+        extends: true,
+        test: {
           name: "jsdom",
           environment: "jsdom",
           include: ["src/**/*.{test,spec}.{js,ts,jsx,tsx}"],
-          exclude: ["src/**/*.browser.{test,spec}.{js,ts,jsx,tsx}"],
+          exclude: [browserTestPattern, ...serverTestPatterns],
           setupFiles: ["./vitest.setup.ts"],
           globalSetup: ["./vitest.global-setup.ts"],
           testTimeout: 30000, // Increase timeout for Gemini API operations
@@ -25,7 +47,7 @@ export default defineConfig({
         extends: true,
         test: {
           name: "browser",
-          include: ["src/**/*.browser.{test,spec}.{js,ts,jsx,tsx}"],
+          include: [browserTestPattern],
           browser: {
             enabled: true,
             headless: false,
