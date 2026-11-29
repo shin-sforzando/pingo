@@ -3,6 +3,12 @@
  */
 import { z } from "zod";
 import {
+  DEFAULT_CONFIDENCE_THRESHOLD,
+  FIXED_MAX_SUBMISSIONS_PER_USER,
+  GAME_ID_PATTERN,
+  MAX_SUBMISSIONS_PER_USER_LIMIT,
+} from "@/lib/constants";
+import {
   AcceptanceStatus,
   GameStatus,
   LineType,
@@ -104,7 +110,7 @@ export const gameParticipationSchema = baseSchema.extend({
   joinedAt: z.date(),
   completedLines: z.int().min(0).max(12),
   lastCompletedAt: z.date().nullable(),
-  submissionCount: z.int().min(0).max(30),
+  submissionCount: z.int().min(0).max(MAX_SUBMISSIONS_PER_USER_LIMIT),
 });
 
 /**
@@ -185,7 +191,7 @@ export const gameBoardSchema = z.object({
  * Game schema
  */
 export const gameSchema = baseSchema.extend({
-  id: z.string().regex(/^[A-Z0-9]{6}$/),
+  id: z.string().regex(GAME_ID_PATTERN),
   title: z.string().min(1).max(50),
   theme: z.string().min(1).max(50),
   creatorId: z.ulid(),
@@ -195,8 +201,16 @@ export const gameSchema = baseSchema.extend({
   skipImageCheck: z.boolean().default(false),
   isShuffleEnabled: z.boolean().default(false),
   requiredBingoLines: z.int().min(1).max(5).default(1),
-  confidenceThreshold: z.number().min(0).max(1).default(0.5),
-  maxSubmissionsPerUser: z.int().min(1).max(100).default(30),
+  confidenceThreshold: z
+    .number()
+    .min(0)
+    .max(1)
+    .default(DEFAULT_CONFIDENCE_THRESHOLD),
+  maxSubmissionsPerUser: z
+    .int()
+    .min(1)
+    .max(MAX_SUBMISSIONS_PER_USER_LIMIT)
+    .default(FIXED_MAX_SUBMISSIONS_PER_USER),
   notes: z.string().optional(),
   status: z.enum(GameStatus).default(GameStatus.ACTIVE),
 });
@@ -229,8 +243,16 @@ export const gameCreationSchema = z.object({
   skipImageCheck: z.boolean().default(false),
   isShuffleEnabled: z.boolean().default(false),
   requiredBingoLines: z.int().min(1).max(5).default(1),
-  confidenceThreshold: z.number().min(0).max(1).default(0.5),
-  maxSubmissionsPerUser: z.int().min(1).max(100).default(30),
+  confidenceThreshold: z
+    .number()
+    .min(0)
+    .max(1)
+    .default(DEFAULT_CONFIDENCE_THRESHOLD),
+  maxSubmissionsPerUser: z
+    .int()
+    .min(1)
+    .max(MAX_SUBMISSIONS_PER_USER_LIMIT)
+    .default(FIXED_MAX_SUBMISSIONS_PER_USER),
   notes: z.string().optional(),
 });
 
@@ -339,7 +361,7 @@ export interface ImageUploadProps {
  * Image submission data schema
  */
 export const imageSubmissionDataSchema = z.object({
-  gameId: z.string().regex(/^[A-Z0-9]{6}$/),
+  gameId: z.string().regex(GAME_ID_PATTERN),
   fileName: z.string().min(1),
   contentType: z.string().min(1),
   processedSize: z.int().positive(),

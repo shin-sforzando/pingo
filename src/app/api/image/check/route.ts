@@ -4,6 +4,7 @@ import { z } from "zod";
 import { GEMINI_MODEL, GEMINI_THINKING_BUDGET } from "@/lib/constants";
 import { adminAuth } from "@/lib/firebase/admin";
 import { AdminGameService } from "@/lib/firebase/admin-collections";
+import { logger } from "@/lib/logger";
 import type { ApiResponse } from "@/types/common";
 
 // Request body schema
@@ -87,23 +88,14 @@ export async function POST(
   NextResponse<ApiResponse<{ appropriate: boolean; reason?: string }>>
 > {
   try {
-    console.log("ℹ️ XXX: ~ image/check/route.ts ~ POST called");
-
     // Authenticate user
     const authResult = await authenticateUser(request);
     if (authResult instanceof NextResponse) return authResult;
     const userId = authResult;
-    console.log("ℹ️ XXX: ~ image/check/route.ts ~ User authenticated", {
-      userId,
-    });
 
     // Parse request body
     const body = await request.json();
     const { gameId, imageUrl } = checkImageRequestSchema.parse(body);
-    console.log("ℹ️ XXX: ~ image/check/route.ts ~ Request parsed", {
-      gameId,
-      imageUrl,
-    });
 
     // Get game settings to check if image check should be skipped
     const game = await AdminGameService.getGame(gameId);
@@ -122,9 +114,7 @@ export async function POST(
 
     // Skip check if game setting allows it
     if (game.skipImageCheck) {
-      console.log(
-        "ℹ️ XXX: ~ image/check/route.ts ~ Skipping check due to game settings",
-      );
+      logger.debug("Skipping image check per game settings", { gameId });
       return NextResponse.json({
         success: true,
         data: {
@@ -165,10 +155,6 @@ Respond as JSON with either:
 - {"ok": "Image is appropriate"} if the image is safe
 - {"error": "Reason why the image is inappropriate"} if the image is not safe`;
 
-    console.log(
-      "ℹ️ XXX: ~ image/check/route.ts ~ Calling Gemini for appropriateness check",
-    );
-
     const appropriatenessResult = await model({
       model: GEMINI_MODEL,
       contents: [
@@ -194,17 +180,12 @@ Respond as JSON with either:
 
     try {
       appropriatenessResponse = JSON.parse(appropriatenessText);
-      console.log(
-        "ℹ️ XXX: ~ image/check/route.ts ~ Gemini appropriateness response",
-        {
-          appropriatenessResponse,
-        },
-      );
     } catch {
-      console.error(
-        "Failed to parse Gemini appropriateness response:",
-        appropriatenessText,
-      );
+      logger.error("Failed to parse Gemini appropriateness response", {
+        gameId,
+        userId,
+        responseLength: appropriatenessText.length,
+      });
       return NextResponse.json(
         {
           success: false,
@@ -221,13 +202,11 @@ Respond as JSON with either:
     const appropriate = !appropriatenessResponse.error;
     const reason = appropriatenessResponse.error || appropriatenessResponse.ok;
 
-    console.log(
-      "ℹ️ XXX: ~ image/check/route.ts ~ Appropriateness check result",
-      {
-        appropriate,
-        reason,
-      },
-    );
+    logger.debug("Appropriateness check result", {
+      gameId,
+      userId,
+      appropriate,
+    });
 
     return NextResponse.json({
       success: true,
@@ -237,7 +216,7 @@ Respond as JSON with either:
       },
     });
   } catch (error) {
-    console.error("Error checking image content:", error);
+    logger.error("Error checking image content", { error });
 
     if (error instanceof z.ZodError) {
       return NextResponse.json(

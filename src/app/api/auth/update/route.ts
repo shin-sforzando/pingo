@@ -3,6 +3,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 
 import { AdminUserService } from "@/lib/firebase/admin-collections";
+import { logger } from "@/lib/logger";
 import type { ApiResponse } from "@/types/common";
 import { type User, userCreationSchema, userSchema } from "@/types/schema";
 
@@ -187,7 +188,7 @@ export async function PUT(
       { status: 200 },
     );
   } catch (error) {
-    console.error("User update error:", error);
+    logger.error("User update error", { error });
     return NextResponse.json(
       {
         success: false,

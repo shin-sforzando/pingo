@@ -21,6 +21,7 @@ import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import { useId } from "react";
 import { Button } from "@/components/ui/button";
+import { logger } from "@/lib/logger";
 import { cn } from "@/lib/utils";
 import { SubjectItem } from "./SubjectItem";
 
@@ -156,9 +157,10 @@ export function SubjectList({
       const newIndex = subjects.findIndex((s) => s.id === over.id);
 
       if (oldIndex === -1 || newIndex === -1) {
-        console.error(
-          `Invalid drag and drop operation: oldIndex=${oldIndex}, newIndex=${newIndex}`,
-        );
+        logger.error("Invalid drag and drop operation", {
+          oldIndex,
+          newIndex,
+        });
         return;
       }
 

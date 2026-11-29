@@ -8,6 +8,7 @@ import {
   AdminTransactionService,
   AdminUserService,
 } from "@/lib/firebase/admin-collections";
+import { logger } from "@/lib/logger";
 import type { ApiResponse } from "@/types/common";
 
 /**
@@ -237,7 +238,7 @@ export async function POST(
       },
     });
   } catch (error) {
-    console.error("Error joining game:", error);
+    logger.error("Error joining game", { error });
     return NextResponse.json(
       {
         success: false,

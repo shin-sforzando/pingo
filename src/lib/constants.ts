@@ -31,6 +31,13 @@ export const GEMINI_MODEL = "gemini-2.5-flash";
 export const GEMINI_THINKING_BUDGET = 0;
 
 /**
+ * Number of subject candidates requested from AI generation.
+ * More than NON_FREE_CELLS so duplicates can be dropped and extras remain
+ * for the creator to swap in.
+ */
+export const SUBJECT_CANDIDATES_TO_GENERATE = 30;
+
+/**
  * Bingo board configuration
  */
 export const BOARD_SIZE = 5;
@@ -68,13 +75,8 @@ export const TEMPORARY_GAME_RESTRICTIONS = {
   forceSubjectsCheckEnabled: false,
   forceImageCheckEnabled: true,
 
-  // Confidence threshold limits
-  minConfidenceThreshold: 0.3, // Changed from 0.0
-  maxConfidenceThreshold: 0.9, // Changed from 1.0
-
   // Max submissions per user
   fixedMaxSubmissions: true,
-  maxSubmissionsValue: 30,
 } as const;
 
 /**
@@ -82,9 +84,24 @@ export const TEMPORARY_GAME_RESTRICTIONS = {
  */
 export const MIN_CONFIDENCE_THRESHOLD = 0.3; // Restricted from 0.0
 export const MAX_CONFIDENCE_THRESHOLD = 0.9; // Restricted from 1.0
-export const DEFAULT_CONFIDENCE_THRESHOLD = 0.5; // Unchanged
+// Also the zod default for confidenceThreshold in gameSchema and gameCreationSchema,
+// so changing it changes the value stored for games created without one
+export const DEFAULT_CONFIDENCE_THRESHOLD = 0.5;
 
 /**
  * Max submissions per user (Issue #158)
+ *
+ * Also the zod default for maxSubmissionsPerUser in gameSchema and
+ * gameCreationSchema. When lifting the #158 restriction, decide separately
+ * whether the schema default should follow; the schema upper bound is
+ * MAX_SUBMISSIONS_PER_USER_LIMIT and does not depend on this value.
  */
 export const FIXED_MAX_SUBMISSIONS_PER_USER = 30;
+
+/**
+ * Upper bound the schemas accept for submissions per user.
+ * Kept separate from FIXED_MAX_SUBMISSIONS_PER_USER: that value is a temporary
+ * product restriction enforced in the app, while this one defines valid data,
+ * so lifting the restriction needs no schema change or data migration.
+ */
+export const MAX_SUBMISSIONS_PER_USER_LIMIT = 100;

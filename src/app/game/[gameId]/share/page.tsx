@@ -20,6 +20,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useGameJoin } from "@/hooks/useGameJoin";
 import { useGameParticipation } from "@/hooks/useGameParticipation";
 import { BASE_URL } from "@/lib/constants";
+import { logger } from "@/lib/logger";
 import { formatDate } from "@/lib/utils";
 import { GameStatus } from "@/types/common";
 import type { Game, GameBoard } from "@/types/schema";
@@ -81,7 +82,7 @@ export default function SharePage() {
           }
         }
       } catch (err) {
-        console.error("Error fetching game data:", err);
+        logger.error("Error fetching game data", { gameId, error: err });
         setError(true);
       } finally {
         setLoading(false);
@@ -114,7 +115,7 @@ export default function SharePage() {
       router.push(`/game/${gameId}`);
     } else {
       // Join failed, but still try to navigate (user might already be joined)
-      console.error("Error joining game:", result.error);
+      logger.error("Error joining game", { gameId, error: result.error });
       router.push(`/game/${gameId}`);
     }
   };

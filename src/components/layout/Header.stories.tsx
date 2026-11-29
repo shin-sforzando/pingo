@@ -27,6 +27,7 @@ export const LoggedOut: Story = {
           register: async () => {},
           logout: async () => {},
           updateUser: async () => {},
+          refreshUser: async () => {},
         }}
       >
         <Story />
@@ -60,6 +61,7 @@ export const LoggedIn: Story = {
           register: async () => {},
           logout: async () => {},
           updateUser: async () => {},
+          refreshUser: async () => {},
         }}
       >
         <Story />

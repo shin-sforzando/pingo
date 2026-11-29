@@ -11,6 +11,7 @@ import {
   AdminSubmissionService,
   AdminTransactionService,
 } from "@/lib/firebase/admin-collections";
+import { logger } from "@/lib/logger";
 import type { ApiResponse } from "@/types/common";
 import { AcceptanceStatus, ProcessingStatus } from "@/types/common";
 import type { Submission } from "@/types/schema";
@@ -42,7 +43,6 @@ export async function POST(
 ): Promise<NextResponse<ApiResponse<SubmissionResponse>>> {
   try {
     const { gameId } = await params;
-    console.log("ℹ️ XXX: ~ submission/route.ts ~ POST called", { gameId });
 
     // Verify authentication
     const authHeader = request.headers.get("authorization");
@@ -62,19 +62,11 @@ export async function POST(
     const token = authHeader.substring(7);
     const decodedToken = await adminAuth.verifyIdToken(token);
     const userId = decodedToken.uid;
-    console.log("ℹ️ XXX: ~ submission/route.ts ~ User authenticated", {
-      userId,
-    });
 
     // Parse request body
     const body = await request.json();
     const { submissionId, imageUrl, analysisResult } =
       submissionRequestSchema.parse(body);
-    console.log("ℹ️ XXX: ~ submission/route.ts ~ Request parsed", {
-      submissionId,
-      imageUrl,
-      analysisResult,
-    });
 
     // Verify user is game participant
     const isParticipant = await AdminGameParticipationService.isParticipant(
@@ -181,23 +173,8 @@ export async function POST(
           openedBySubmissionId: submissionId,
         };
 
-        console.log(
-          "ℹ️ XXX: ~ submission/route.ts ~ Cell opened, detecting lines",
-          {
-            openedCellId: analysisResult.matchedCellId,
-            previousCompletedLines: playerBoard.completedLines.length,
-          },
-        );
-
         // Detect completed bingo lines after opening the cell
         const newCompletedLines = detectCompletedLines(playerBoard);
-        console.log("ℹ️ XXX: ~ submission/route.ts ~ Line detection completed", {
-          totalDetectedLines: newCompletedLines.length,
-          detectedLines: newCompletedLines.map((line) => ({
-            type: line.type,
-            index: line.index,
-          })),
-        });
 
         // Only add newly completed lines (not already in playerBoard.completedLines)
         const existingLineKeys = new Set(
@@ -210,27 +187,18 @@ export async function POST(
           (line) => !existingLineKeys.has(`${line.type}-${line.index}`),
         );
 
-        console.log("ℹ️ XXX: ~ submission/route.ts ~ Newly completed lines", {
-          existingLinesCount: playerBoard.completedLines.length,
-          freshlyCompletedCount: freshlyCompletedLines.length,
-          freshlyCompletedLines: freshlyCompletedLines.map((line) => ({
-            type: line.type,
-            index: line.index,
-          })),
-        });
-
         // Add newly completed lines to player board
         playerBoard.completedLines = [
           ...playerBoard.completedLines,
           ...freshlyCompletedLines,
         ];
 
-        console.log("ℹ️ XXX: ~ submission/route.ts ~ Updated player board", {
+        logger.debug("Cell opened", {
+          gameId,
+          submissionId,
+          cellId: analysisResult.matchedCellId,
+          newlyCompletedLines: freshlyCompletedLines.length,
           totalCompletedLines: playerBoard.completedLines.length,
-          allCompletedLines: playerBoard.completedLines.map((line) => ({
-            type: line.type,
-            index: line.index,
-          })),
         });
 
         // Use transaction to ensure atomicity between submission creation and board update
@@ -243,7 +211,11 @@ export async function POST(
           );
 
         if (!transactionResult.success) {
-          console.error("Transaction failed:", transactionResult.error);
+          logger.error("Transaction failed", {
+            gameId,
+            submissionId,
+            error: transactionResult.error,
+          });
           return NextResponse.json(
             {
               success: false,
@@ -268,12 +240,22 @@ export async function POST(
         });
       }
 
+      logger.debug("Matched cell already open, recording submission only", {
+        gameId,
+        submissionId,
+        cellId: analysisResult.matchedCellId,
+      });
+
       // Cell is already open, just create submission without board update
       const transactionResult =
         await AdminTransactionService.createSubmissionOnly(gameId, submission);
 
       if (!transactionResult.success) {
-        console.error("Failed to create submission:", transactionResult.error);
+        logger.error("Failed to create submission", {
+          gameId,
+          submissionId,
+          error: transactionResult.error,
+        });
         return NextResponse.json(
           {
             success: false,
@@ -298,11 +280,23 @@ export async function POST(
     }
 
     // Not accepted or no matched cell, just create submission
+    logger.debug("Submission not accepted, recording submission only", {
+      gameId,
+      submissionId,
+      hasMatchedCell: Boolean(analysisResult.matchedCellId),
+      acceptanceStatus: analysisResult.acceptanceStatus,
+      confidence: analysisResult.confidence,
+      confidenceThreshold: game.confidenceThreshold,
+    });
     const transactionResult =
       await AdminTransactionService.createSubmissionOnly(gameId, submission);
 
     if (!transactionResult.success) {
-      console.error("Failed to create submission:", transactionResult.error);
+      logger.error("Failed to create submission", {
+        gameId,
+        submissionId,
+        error: transactionResult.error,
+      });
       return NextResponse.json(
         {
           success: false,
@@ -325,7 +319,7 @@ export async function POST(
       },
     });
   } catch (error) {
-    console.error("Failed to process submission:", error);
+    logger.error("Failed to process submission", { error });
 
     if (error instanceof z.ZodError) {
       return NextResponse.json(
@@ -456,7 +450,7 @@ export async function GET(
       data: submissions,
     });
   } catch (error) {
-    console.error("Get submissions error:", error);
+    logger.error("Get submissions error", { error });
     return NextResponse.json(
       {
         success: false,

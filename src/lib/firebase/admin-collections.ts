@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 /**
  * Admin SDK data access layer with type safety
  * Provides consistent data access patterns for server-side operations
@@ -30,7 +31,6 @@ import type {
   Event,
   Game,
   GameBoard,
-  GameParticipation,
   PlayerBoard,
   Submission,
   User,
@@ -106,26 +106,6 @@ export namespace AdminGameService {
  * Admin service for Game Participation operations
  */
 export namespace AdminGameParticipationService {
-  /**
-   * Get participant info for a specific game
-   */
-  export async function getParticipant(
-    gameId: string,
-    userId: string,
-  ): Promise<GameParticipation | null> {
-    const doc = await adminFirestore
-      .collection("games")
-      .doc(gameId)
-      .collection("participants")
-      .doc(userId)
-      .get();
-
-    if (!doc.exists) return null;
-    return gameParticipationFromFirestore(
-      doc.data() as GameParticipationDocument,
-    );
-  }
-
   /**
    * Check if user is participant in a game
    */
@@ -370,23 +350,6 @@ export namespace AdminSubmissionService {
 
     return submissions;
   }
-
-  /**
-   * Check if submission exists
-   */
-  export async function submissionExists(
-    gameId: string,
-    submissionId: string,
-  ): Promise<boolean> {
-    const doc = await adminFirestore
-      .collection("games")
-      .doc(gameId)
-      .collection("submissions")
-      .doc(submissionId)
-      .get();
-
-    return doc.exists;
-  }
 }
 
 /**
@@ -426,23 +389,6 @@ export namespace AdminPlayerBoardService {
       .collection("playerBoards")
       .doc(userId)
       .set(docData, { merge: true });
-  }
-
-  /**
-   * Check if player board exists
-   */
-  export async function playerBoardExists(
-    gameId: string,
-    userId: string,
-  ): Promise<boolean> {
-    const doc = await adminFirestore
-      .collection("games")
-      .doc(gameId)
-      .collection("playerBoards")
-      .doc(userId)
-      .get();
-
-    return doc.exists;
   }
 }
 
@@ -541,18 +487,6 @@ export namespace AdminGameBoardService {
     if (!doc.exists) return null;
     return gameBoardFromFirestore(doc.data() as GameBoardDocument);
   }
-
-  /**
-   * Check if game board exists
-   */
-  export async function gameBoardExists(gameId: string): Promise<boolean> {
-    const doc = await adminFirestore
-      .collection(`games/${gameId}/board`)
-      .doc("board")
-      .get();
-
-    return doc.exists;
-  }
 }
 
 /**
@@ -637,14 +571,6 @@ export namespace AdminUserService {
       .collection("users")
       .doc(userId)
       .set(docData, { merge: true });
-  }
-
-  /**
-   * Check if a user exists
-   */
-  export async function userExists(userId: string): Promise<boolean> {
-    const doc = await adminFirestore.collection("users").doc(userId).get();
-    return doc.exists;
   }
 
   /**
@@ -849,7 +775,7 @@ export namespace AdminTransactionService {
 
       return { success: true };
     } catch (error) {
-      console.error("Transaction failed:", error);
+      logger.error("Transaction failed", { error });
       return {
         success: false,
         error: error instanceof Error ? error.message : "Unknown error",
@@ -915,7 +841,7 @@ export namespace AdminTransactionService {
 
       return { success: true };
     } catch (error) {
-      console.error("Transaction failed:", error);
+      logger.error("Transaction failed", { error });
       return {
         success: false,
         error: error instanceof Error ? error.message : "Unknown error",
@@ -1106,7 +1032,7 @@ export namespace AdminTransactionService {
 
       return { success: true };
     } catch (error) {
-      console.error("Transaction failed:", error);
+      logger.error("Transaction failed", { error });
       return {
         success: false,
         error: error instanceof Error ? error.message : "Unknown error",

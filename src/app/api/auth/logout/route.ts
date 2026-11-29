@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 
 import { AdminUserService } from "@/lib/firebase/admin-collections";
+import { logger } from "@/lib/logger";
 import type { ApiResponse } from "@/types/common";
 
 /**
@@ -36,7 +37,7 @@ export async function POST(
         updatedAt: now,
       });
     } catch (error) {
-      console.error(`Failed to update user ${userId} timestamp:`, error);
+      logger.error("Failed to update user timestamp", { userId, error });
       // Continue with logout even if update fails
     }
 
@@ -54,7 +55,7 @@ export async function POST(
       { status: 200 },
     );
   } catch (error) {
-    console.error("User logout error:", error);
+    logger.error("User logout error", { error });
     return NextResponse.json(
       {
         success: false,

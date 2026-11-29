@@ -31,7 +31,8 @@
       },
       "suspicious": {
         "noExplicitAny": "error",
-        "noUnknownAtRules": "off"
+        "noUnknownAtRules": "off",
+        "noConsole": "error"
       },
       "style": {
         "noNonNullAssertion": "error"
@@ -62,5 +63,26 @@
     "formatter": {
       "enabled": true
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": [
+        "src/lib/logger.ts",
+        "**/*.test.{ts,tsx}",
+        "**/*.stories.{ts,tsx}",
+        "src/test/helpers/**",
+        "src/app/debug/**",
+        "scripts/**",
+        ".storybook/**",
+        "vitest.*.ts"
+      ],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noConsole": "off"
+          }
+        }
+      }
+    }
+  ]
 }

@@ -10,6 +10,7 @@ import { customAlphabet } from "nanoid";
 import { type NextRequest, NextResponse } from "next/server";
 import { ulid } from "ulid";
 import { z } from "zod";
+import { logger } from "@/lib/logger";
 import { GAME_ID_LENGTH, MAX_GAMES_PER_USER } from "../../../../lib/constants";
 import { adminAuth, adminFirestore } from "../../../../lib/firebase/admin";
 import { AdminGameService } from "../../../../lib/firebase/admin-collections";
@@ -369,7 +370,7 @@ export async function POST(
       { status: 200 },
     );
   } catch (error) {
-    console.error("Error creating game:", error);
+    logger.error("Error creating game", { error });
 
     // Handle specific error types
     if (error instanceof Error) {

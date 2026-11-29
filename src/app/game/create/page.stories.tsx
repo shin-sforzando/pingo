@@ -25,7 +25,6 @@ try {
 
 // Mock Firebase auth
 if (typeof window !== "undefined") {
-  // @ts-expect-error - Global mock for Firebase
   window.firebase = {
     auth: () => ({
       currentUser: {
@@ -156,6 +155,7 @@ const meta = {
           register: async () => {},
           logout: async () => {},
           updateUser: async () => {},
+          refreshUser: async () => {},
         }}
       >
         <Story />

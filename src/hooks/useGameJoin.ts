@@ -3,6 +3,7 @@ import { useCallback, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { trackGameJoined } from "@/lib/analytics";
 import { MAX_GAMES_PER_USER, MAX_PARTICIPANTS_PER_GAME } from "@/lib/constants";
+import { logger } from "@/lib/logger";
 import { useAuthenticatedFetch } from "./useAuthenticatedFetch";
 
 interface GameJoinResult {
@@ -165,7 +166,10 @@ export function useGameJoin(): UseGameJoinReturn {
           await refreshUser();
         } catch (refreshErr) {
           // Log but don't fail the join operation if refresh fails
-          console.error("Failed to refresh user after game join:", refreshErr);
+          logger.error("Failed to refresh user after game join", {
+            gameId,
+            error: refreshErr,
+          });
         }
 
         // Track game join event
@@ -179,7 +183,7 @@ export function useGameJoin(): UseGameJoinReturn {
         // Network or other unexpected error
         const errorMessage =
           err instanceof Error ? err.message : "Failed to join game";
-        console.error("Error joining game:", err);
+        logger.error("Error joining game", { gameId, error: err });
         setError(errorMessage);
 
         return {

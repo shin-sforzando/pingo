@@ -1,6 +1,7 @@
 "use client";
 
 import { Bell } from "lucide-react";
+import { useTranslations } from "next-intl";
 import type { ReactElement } from "react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -13,6 +14,7 @@ type NotificationIconProps = {
 export function NotificationIcon({
   hasUnreadNotifications = false,
 }: NotificationIconProps): ReactElement {
+  const t = useTranslations();
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
   return (
@@ -24,10 +26,10 @@ export function NotificationIcon({
         onClick={() => setIsDrawerOpen(true)}
         aria-label={
           hasUnreadNotifications
-            ? "You have unread notifications"
-            : "Notifications"
+            ? t("Header.unreadNotifications")
+            : t("Header.notifications")
         }
-        title="Notifications"
+        title={t("Header.notifications")}
       >
         <Bell className="h-5 w-5" />
         {hasUnreadNotifications && (

@@ -19,6 +19,7 @@ import {
 } from "react";
 
 import { Button } from "@/components/ui/button";
+import { logger } from "@/lib/logger";
 
 type Api = {
   fire: (options?: ConfettiOptions) => void;
@@ -49,20 +50,10 @@ const ConfettiComponent = forwardRef<ConfettiRef, Props>((props, ref) => {
   globalOptionsRef.current = globalOptions;
 
   const canvasRef = useCallback((node: HTMLCanvasElement) => {
-    console.log("ℹ️ XXX: ~ confetti.tsx ~ canvasRef callback", {
-      nodeExists: !!node,
-      instanceExists: !!instanceRef.current,
-    });
-
     if (node !== null) {
       if (instanceRef.current) {
-        console.log(
-          "ℹ️ XXX: ~ confetti.tsx ~ Instance already exists, skipping creation",
-        );
         return;
       }
-
-      console.log("ℹ️ XXX: ~ confetti.tsx ~ Creating confetti instance");
 
       // Set canvas size to full viewport
       node.width = window.innerWidth;
@@ -73,42 +64,25 @@ const ConfettiComponent = forwardRef<ConfettiRef, Props>((props, ref) => {
         useWorker: true,
         ...globalOptionsRef.current,
       });
-      console.log("ℹ️ XXX: ~ confetti.tsx ~ Confetti instance created", {
-        instanceExists: !!instanceRef.current,
-      });
     } else {
-      console.log("ℹ️ XXX: ~ confetti.tsx ~ Node is null, cleaning up instance");
       if (instanceRef.current) {
         instanceRef.current.reset();
         instanceRef.current = null;
-        console.log("ℹ️ XXX: ~ confetti.tsx ~ Instance cleaned up");
       }
     }
   }, []);
 
   const fire = useCallback(
     async (opts = {}) => {
-      console.log("ℹ️ XXX: ~ confetti.tsx ~ fire() called", {
-        instanceExists: !!instanceRef.current,
-        options,
-        opts,
-        mergedOptions: { ...options, ...opts },
-      });
-
       try {
         if (!instanceRef.current) {
-          console.warn(
-            "ℹ️ XXX: ~ confetti.tsx ~ No confetti instance available",
-          );
+          logger.warn("No confetti instance available");
           return;
         }
 
-        const result = await instanceRef.current({ ...options, ...opts });
-        console.log("ℹ️ XXX: ~ confetti.tsx ~ Confetti fired successfully", {
-          result,
-        });
+        await instanceRef.current({ ...options, ...opts });
       } catch (error) {
-        console.error("ℹ️ XXX: ~ confetti.tsx ~ Confetti error:", error);
+        logger.error("Confetti error", { error });
       }
     },
     [options],
@@ -124,21 +98,12 @@ const ConfettiComponent = forwardRef<ConfettiRef, Props>((props, ref) => {
   useImperativeHandle(ref, () => api, [api]);
 
   useEffect(() => {
-    console.log("ℹ️ XXX: ~ confetti.tsx ~ useEffect for auto-fire", {
-      manualstart,
-      shouldAutoFire: !manualstart,
-    });
-
     if (!manualstart) {
-      console.log("ℹ️ XXX: ~ confetti.tsx ~ Auto-firing confetti");
       (async () => {
         try {
           await fire();
         } catch (error) {
-          console.error(
-            "ℹ️ XXX: ~ confetti.tsx ~ Confetti effect error:",
-            error,
-          );
+          logger.error("Confetti effect error", { error });
         }
       })();
     }
@@ -182,7 +147,7 @@ const ConfettiButtonComponent = ({
         },
       });
     } catch (error) {
-      console.error("Confetti button error:", error);
+      logger.error("Confetti button error", { error });
     }
   };
 

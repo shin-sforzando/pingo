@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import {
   GeminiAnalysisError,
   ImageRejectedError,
@@ -38,16 +39,12 @@ export async function submitImage(
   const { signedUrl, filePath, submissionId } = await uploadUrlResponse.json();
 
   // Step 2: Upload image to Google Cloud Storage
-  console.log("ℹ️ XXX: ~ image-upload.ts ~ Uploading to signed URL:", signedUrl);
-  console.log("ℹ️ XXX: ~ image-upload.ts ~ Content-Type:", "image/jpeg");
-  console.log(
-    "ℹ️ XXX: ~ image-upload.ts ~ Blob size:",
-    processedImage.blob.size,
-  );
-  console.log(
-    "ℹ️ XXX: ~ image-upload.ts ~ Blob type:",
-    processedImage.blob.type,
-  );
+  // The signed URL grants write access, so log only the upload's shape
+  logger.debug("Uploading image to storage", {
+    submissionId,
+    blobSize: processedImage.blob.size,
+    blobType: processedImage.blob.type,
+  });
 
   const uploadResponse = await fetch(signedUrl, {
     method: "PUT",
@@ -59,11 +56,10 @@ export async function submitImage(
 
   if (!uploadResponse.ok) {
     const errorText = await uploadResponse.text();
-    console.error("Upload failed:", {
+    logger.error("Upload failed", {
+      submissionId,
       status: uploadResponse.status,
       statusText: uploadResponse.statusText,
-      headers: Object.fromEntries(uploadResponse.headers.entries()),
-      body: errorText,
     });
     throw new ImageUploadError(
       `Failed to upload image to storage: ${uploadResponse.status} ${uploadResponse.statusText} - ${errorText}`,
@@ -78,7 +74,6 @@ export async function submitImage(
   const publicUrl = `https://storage.googleapis.com/${bucketName}/${filePath}`;
 
   // Step 3: Check image appropriateness
-  console.log("ℹ️ XXX: ~ image-upload.ts ~ Checking image appropriateness");
   const checkResponse = await fetch("/api/image/check", {
     method: "POST",
     headers: {
@@ -123,17 +118,11 @@ export async function submitImage(
   // This allows proper error tracking and consistent error handling
   if (!checkResult.data.appropriate) {
     const reason = checkResult.data.reason || "Content policy violation";
-    console.log(
-      "ℹ️ XXX: ~ image-upload.ts ~ Image inappropriate, throwing rejection error",
-      {
-        reason,
-      },
-    );
+    logger.debug("Image rejected as inappropriate", { submissionId });
     throw new ImageRejectedError(`Image rejected due to: ${reason}`, reason);
   }
 
   // Step 4: Analyze image for bingo matching
-  console.log("ℹ️ XXX: ~ image-upload.ts ~ Analyzing image for bingo matching");
   const analyzeResponse = await fetch(
     `/api/game/${submissionData.gameId}/submission/analyze`,
     {
@@ -166,14 +155,14 @@ export async function submitImage(
   }
 
   const analyzeResult = await analyzeResponse.json();
-  console.log("ℹ️ XXX: ~ image-upload.ts ~ Analysis result", {
-    analysisResult: analyzeResult.data,
+  logger.debug("Image analysis completed", {
+    submissionId,
+    matchedCellId: analyzeResult.data?.matchedCellId,
+    confidence: analyzeResult.data?.confidence,
+    acceptanceStatus: analyzeResult.data?.acceptanceStatus,
   });
 
   // Step 5: Create submission and update game state
-  console.log(
-    "ℹ️ XXX: ~ image-upload.ts ~ Creating submission and updating game state",
-  );
   const submissionResponse = await fetch(
     `/api/game/${submissionData.gameId}/submission`,
     {
@@ -199,8 +188,10 @@ export async function submitImage(
   }
 
   const submissionResult = await submissionResponse.json();
-  console.log("ℹ️ XXX: ~ image-upload.ts ~ Submission created successfully", {
-    submissionResult: submissionResult.data,
+  logger.debug("Submission created", {
+    submissionId,
+    newlyCompletedLines: submissionResult.data?.newlyCompletedLines,
+    totalCompletedLines: submissionResult.data?.totalCompletedLines,
   });
 
   return {

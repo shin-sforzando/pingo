@@ -101,7 +101,7 @@ export function SubjectItem({
           type="button"
           className="cursor-grab touch-none border-none bg-transparent p-1"
           {...dragHandleProps}
-          aria-label="Drag to reorder"
+          aria-label={t("Game.dragToReorderSubject")}
         >
           <GripVertical className="h-5 w-5 text-muted-foreground" />
         </button>
@@ -132,7 +132,7 @@ export function SubjectItem({
           variant="ghost"
           size="icon"
           onClick={() => onDelete(index)}
-          aria-label="Delete subject"
+          aria-label={t("Game.deleteSubject")}
           className="h-8 w-8 shrink-0 text-muted-foreground hover:text-destructive"
         >
           <X className="h-4 w-4" />

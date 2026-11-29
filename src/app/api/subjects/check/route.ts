@@ -3,6 +3,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import type { Locale } from "@/i18n/config";
 import { GEMINI_MODEL, GEMINI_THINKING_BUDGET } from "@/lib/constants";
+import { logger } from "@/lib/logger";
 import { getUserLocale } from "@/services/locale";
 
 const checkSubjectsSchema = z.object({
@@ -76,8 +77,6 @@ Ensure reasons clearly explain which criteria were not met.`;
 // Relaxed prompt template (current)
 const getPromptTemplate = (params: CheckSubjectsRequest) => {
   const { subjects, language } = params;
-  console.log("ℹ️ XXX: ~ route.ts ~ getPromptTemplate ~ params:", params);
-
   return `You are a content moderator for a photo bingo game.
 Please check if the following subjects are appropriate for the game.
 
@@ -120,7 +119,7 @@ export async function POST(request: NextRequest) {
       userLocale = (await getUserLocale()) as Locale;
     } catch (_error) {
       // If getUserLocale fails, use default Japanese
-      console.warn("Failed to get user locale, using default Japanese");
+      logger.warn("Failed to get user locale, using default Japanese");
     }
 
     const params = {
@@ -152,8 +151,6 @@ export async function POST(request: NextRequest) {
     });
 
     const text = result.text;
-    console.log("ℹ️ XXX: ~ route.ts ~ POST ~ AI Response:", text);
-
     if (!text) {
       return NextResponse.json(
         { error: "Empty response from AI" },
@@ -173,7 +170,7 @@ export async function POST(request: NextRequest) {
       // Always return with 200 status since we're explicitly checking for issues
       return NextResponse.json(jsonResponse);
     } catch (parseError) {
-      console.error("parseError:", parseError);
+      logger.error("Failed to parse AI response", { error: parseError });
       // This should be rare with structured output, but keep as fallback
       return NextResponse.json(
         { error: "Failed to parse AI response", rawResponse: text },
@@ -181,7 +178,7 @@ export async function POST(request: NextRequest) {
       );
     }
   } catch (error) {
-    console.error("Error checking subjects:", error);
+    logger.error("Error checking subjects", { error });
     return NextResponse.json(
       { error: "Failed to check subjects" },
       { status: 500 },

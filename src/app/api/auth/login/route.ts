@@ -3,6 +3,7 @@ import { type NextRequest, NextResponse } from "next/server";
 
 import { adminAuth } from "@/lib/firebase/admin";
 import { AdminUserService } from "@/lib/firebase/admin-collections";
+import { logger } from "@/lib/logger";
 import type { ApiResponse } from "@/types/common";
 import type { User } from "@/types/schema";
 import { userLoginSchema } from "@/types/schema";
@@ -90,7 +91,7 @@ export async function POST(
       { status: 200 },
     );
   } catch (error) {
-    console.error("User login error:", error);
+    logger.error("User login error", { error });
     return NextResponse.json(
       {
         success: false,

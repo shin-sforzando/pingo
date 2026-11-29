@@ -133,7 +133,7 @@ export function SubmissionResult({
             {/* biome-ignore lint/performance/noImgElement: External URLs require <img> for browser test compatibility */}
             <img
               src={imageUrl}
-              alt="Submitted content for analysis"
+              alt={t("Game.submittedImageAlt")}
               className="h-24 w-24 rounded-lg object-cover shadow-sm"
               loading="lazy"
               onError={(e) => {

@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/contexts/AuthContext";
 import { useParticipatingGames } from "@/hooks/useParticipatingGames";
+import { logger } from "@/lib/logger";
 import { setUserLocale } from "@/services/locale";
 
 // Maximum number of recent games to display in the user menu dropdown
@@ -39,7 +40,7 @@ export function UserMenu(): ReactElement {
       await setUserLocale(newLocale);
       router.refresh();
     } catch (error) {
-      console.error("Failed to switch language:", error);
+      logger.error("Failed to switch language", { error });
     }
   };
 
@@ -49,7 +50,7 @@ export function UserMenu(): ReactElement {
       // Redirect to homepage after successful logout
       router.push("/");
     } catch (error) {
-      console.error("Failed to logout:", error);
+      logger.error("Failed to logout", { error });
     }
   };
 

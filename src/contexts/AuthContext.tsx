@@ -11,6 +11,7 @@ import {
 } from "react";
 
 import { auth } from "@/lib/firebase/client";
+import { logger } from "@/lib/logger";
 import type { User } from "@/types/schema";
 
 // Define the auth context type
@@ -51,16 +52,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   // Debug output for auth state
   useEffect(() => {
-    console.log("ℹ️ XXX: ~ AuthContext.tsx ~ Auth state:", {
+    logger.debug("Auth state changed", {
       isLoggedIn: !!user,
       loading,
+      userId: user?.id,
     });
-    if (user) {
-      console.log("ℹ️ XXX: ~ AuthContext.tsx ~ User info:", {
-        id: user.id,
-        username: user.username,
-      });
-    }
   }, [user, loading]);
 
   // Initialize auth state
@@ -93,14 +89,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             setUser(null);
           }
         } catch (err) {
-          console.error("Auth state error:", err);
+          logger.error("Auth state error", { error: err });
           setError(err instanceof Error ? err : new Error(String(err)));
         } finally {
           setLoading(false);
         }
       },
       (err) => {
-        console.error("Auth state error:", err);
+        logger.error("Auth state error", { error: err });
         setError(err);
         setLoading(false);
       },
@@ -139,7 +135,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         throw new Error(data.error.message);
       }
     } catch (err) {
-      console.error("Login error:", err);
+      logger.error("Login error", { error: err });
       setError(err instanceof Error ? err : new Error(String(err)));
       throw err;
     } finally {
@@ -177,7 +173,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           throw new Error(data.error.message);
         }
       } catch (err) {
-        console.error("Registration error:", err);
+        logger.error("Registration error", { error: err });
         setError(err instanceof Error ? err : new Error(String(err)));
         throw err;
       } finally {
@@ -210,7 +206,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       await auth.signOut();
       setUser(null);
     } catch (err) {
-      console.error("Logout error:", err);
+      logger.error("Logout error", { error: err });
       setError(err instanceof Error ? err : new Error(String(err)));
       throw err;
     } finally {
@@ -256,7 +252,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           throw new Error(data.error.message);
         }
       } catch (err) {
-        console.error("Update user error:", err);
+        logger.error("Update user error", { error: err });
         setError(err instanceof Error ? err : new Error(String(err)));
         throw err;
       } finally {
@@ -298,7 +294,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         throw new Error(data.error.message);
       }
     } catch (err) {
-      console.error("Refresh user error:", err);
+      logger.error("Refresh user error", { error: err });
       setError(err instanceof Error ? err : new Error(String(err)));
       throw err;
     }

@@ -31,6 +31,7 @@ import { useGameJoin } from "@/hooks/useGameJoin";
 import { useParticipatingGames } from "@/hooks/useParticipatingGames";
 import { GAME_ID_LENGTH, GAME_ID_PATTERN } from "@/lib/constants";
 import { auth } from "@/lib/firebase/client";
+import { logger } from "@/lib/logger";
 import type { GameInfo } from "@/types/schema";
 
 // Form validation schema
@@ -92,10 +93,9 @@ export default function JoinGamePage() {
   // Log participating games error if any
   useEffect(() => {
     if (participatingGamesError) {
-      console.error(
-        "Error fetching participating games:",
-        participatingGamesError,
-      );
+      logger.error("Error fetching participating games", {
+        error: participatingGamesError,
+      });
     }
   }, [participatingGamesError]);
 
@@ -128,7 +128,7 @@ export default function JoinGamePage() {
           }
         }
       } catch (error) {
-        console.error("Failed to fetch available games:", error);
+        logger.error("Failed to fetch available games", { error });
       } finally {
         setIsLoadingPublicGames(false);
       }
@@ -227,7 +227,10 @@ export default function JoinGamePage() {
         }
       } catch (error) {
         // Silently fail participant count fetch, default to 0
-        console.error("Failed to fetch participants:", error);
+        logger.error("Failed to fetch participants", {
+          gameId: gameIdValue,
+          error,
+        });
       }
 
       // Store verified game info
@@ -241,7 +244,7 @@ export default function JoinGamePage() {
         isPublic: game.isPublic,
       });
     } catch (error) {
-      console.error("Error verifying game:", error);
+      logger.error("Error verifying game", { gameId: gameIdValue, error });
       setVerificationError(
         error instanceof Error
           ? error.message

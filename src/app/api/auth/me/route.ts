@@ -2,6 +2,7 @@ import { type NextRequest, NextResponse } from "next/server";
 
 import { adminAuth } from "@/lib/firebase/admin";
 import { AdminUserService } from "@/lib/firebase/admin-collections";
+import { logger } from "@/lib/logger";
 import type { ApiResponse } from "@/types/common";
 import type { User } from "@/types/schema";
 
@@ -63,11 +64,6 @@ export async function GET(
       );
     }
 
-    // Debug output
-    console.log(
-      `ℹ️ XXX: ~ route.ts ~ Auth /me API - User authenticated: ${user.username} (ID: ${user.id})`,
-    );
-
     return NextResponse.json(
       {
         success: true,
@@ -78,7 +74,7 @@ export async function GET(
       { status: 200 },
     );
   } catch (error) {
-    console.error("Get user error:", error);
+    logger.error("Get user error", { error });
     return NextResponse.json(
       {
         success: false,

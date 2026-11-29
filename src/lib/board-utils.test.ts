@@ -2,9 +2,16 @@
  * Tests for board utility functions
  */
 import { describe, expect, it } from "vitest";
-import { BOARD_CENTER_COORD, BOARD_SIZE, TOTAL_CELLS } from "@/lib/constants";
+import {
+  BOARD_CENTER_COORD,
+  BOARD_SIZE,
+  CENTER_CELL_INDEX,
+  NON_FREE_CELLS,
+  TOTAL_CELLS,
+} from "@/lib/constants";
 import type { Cell } from "@/types/schema";
 import {
+  buildBoardCells,
   getCellAtPosition,
   isValidBoardStructure,
   shuffleBoardCells,
@@ -196,5 +203,80 @@ describe("isValidBoardStructure", () => {
     }
 
     expect(isValidBoardStructure(cells)).toBe(false);
+  });
+});
+
+describe("buildBoardCells", () => {
+  const subjects = Array.from(
+    { length: NON_FREE_CELLS },
+    (_, i) => `Subject ${i}`,
+  );
+
+  it("returns a full board with the FREE cell at the center", () => {
+    const cells = buildBoardCells(subjects);
+
+    expect(cells).toHaveLength(TOTAL_CELLS);
+    expect(cells[CENTER_CELL_INDEX]).toEqual({
+      id: `cell_${CENTER_CELL_INDEX}`,
+      position: { x: BOARD_CENTER_COORD, y: BOARD_CENTER_COORD },
+      subject: "FREE",
+      isFree: true,
+    });
+    expect(cells.filter((cell) => cell.isFree)).toHaveLength(1);
+  });
+
+  it("places subjects in row-major order, skipping the center", () => {
+    const cells = buildBoardCells(subjects);
+
+    expect(cells[0]).toEqual({
+      id: "cell_0",
+      position: { x: 0, y: 0 },
+      subject: "Subject 0",
+      isFree: false,
+    });
+    // The subject right before the center keeps its index
+    expect(cells[CENTER_CELL_INDEX - 1].subject).toBe(
+      `Subject ${CENTER_CELL_INDEX - 1}`,
+    );
+    // The subject right after the center shifts back by one
+    expect(cells[CENTER_CELL_INDEX + 1].subject).toBe(
+      `Subject ${CENTER_CELL_INDEX}`,
+    );
+    expect(cells[TOTAL_CELLS - 1]).toEqual({
+      id: `cell_${TOTAL_CELLS - 1}`,
+      position: { x: BOARD_SIZE - 1, y: BOARD_SIZE - 1 },
+      subject: `Subject ${NON_FREE_CELLS - 1}`,
+      isFree: false,
+    });
+  });
+
+  it("fills missing subjects with empty cells", () => {
+    const cells = buildBoardCells(["Only one"]);
+
+    expect(cells).toHaveLength(TOTAL_CELLS);
+    expect(cells[0].subject).toBe("Only one");
+    expect(
+      cells.filter((cell) => !cell.isFree && cell.subject === ""),
+    ).toHaveLength(NON_FREE_CELLS - 1);
+  });
+
+  it("returns an empty full board for no subjects", () => {
+    const cells = buildBoardCells([]);
+
+    expect(cells).toHaveLength(TOTAL_CELLS);
+    expect(cells.filter((cell) => cell.subject === "")).toHaveLength(
+      NON_FREE_CELLS,
+    );
+  });
+
+  it("ignores subjects beyond the board capacity", () => {
+    const cells = buildBoardCells([...subjects, "Extra 1", "Extra 2"]);
+
+    expect(cells.map((cell) => cell.subject)).not.toContain("Extra 1");
+    expect(cells.map((cell) => cell.subject)).not.toContain("Extra 2");
+  });
+
+  it("produces a structure accepted by isValidBoardStructure", () => {
+    expect(isValidBoardStructure(buildBoardCells(subjects))).toBe(true);
   });
 });

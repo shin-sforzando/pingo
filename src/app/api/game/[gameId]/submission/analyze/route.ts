@@ -11,6 +11,7 @@ import {
   AdminGameService,
   AdminPlayerBoardService,
 } from "@/lib/firebase/admin-collections";
+import { logger } from "@/lib/logger";
 import type { ApiResponse } from "@/types/common";
 import { AcceptanceStatus } from "@/types/common";
 import type { AnalysisResult, Cell } from "@/types/schema";
@@ -220,21 +221,15 @@ export async function POST(
 ): Promise<NextResponse<ApiResponse<AnalysisResult>>> {
   try {
     const { gameId } = await params;
-    console.log("ℹ️ XXX: ~ analyze/route.ts ~ POST called", { gameId });
 
     // Authenticate user
     const authResult = await authenticateUser(request);
     if (authResult instanceof NextResponse) return authResult;
     const userId = authResult;
-    console.log("ℹ️ XXX: ~ analyze/route.ts ~ User authenticated", { userId });
 
     // Parse request body
     const body = await request.json();
     const { submissionId, imageUrl } = analyzeRequestSchema.parse(body);
-    console.log("ℹ️ XXX: ~ analyze/route.ts ~ Request parsed", {
-      submissionId,
-      imageUrl,
-    });
 
     // Verify user is game participant
     const participantCheck = await verifyGameParticipant(gameId, userId);
@@ -257,18 +252,17 @@ export async function POST(
 
     // Get available cells for analysis
     const availableCells = await getAvailableCells(gameId, userId);
-    console.log("ℹ️ XXX: ~ analyze/route.ts ~ Available cells", {
+    logger.debug("Available cells for analysis", {
+      gameId,
+      submissionId,
       count: availableCells.length,
-      cells: availableCells.map((cell) => ({
-        id: cell.id,
-        subject: cell.subject,
-      })),
     });
 
     if (availableCells.length === 0) {
-      console.log(
-        "ℹ️ XXX: ~ analyze/route.ts ~ No available cells - all opened",
-      );
+      logger.debug("No available cells, all already opened", {
+        gameId,
+        userId,
+      });
       // No cells available - all are already open
       const analysis: AnalysisResult = {
         matchedCellId: null,
@@ -337,8 +331,12 @@ export async function POST(
       matchedCellId: resolvedCellId,
     };
 
-    console.log("ℹ️ XXX: ~ analyze/route.ts ~ Analysis completed", {
-      analysis,
+    logger.debug("Analysis completed", {
+      gameId,
+      submissionId,
+      matchedCellId: analysis.matchedCellId,
+      confidence: analysis.confidence,
+      acceptanceStatus: analysis.acceptanceStatus,
       confidenceThreshold: game.confidenceThreshold,
       meetsThreshold: game.confidenceThreshold <= analysis.confidence,
     });
@@ -348,7 +346,7 @@ export async function POST(
       data: analysis,
     });
   } catch (error) {
-    console.error("Failed to analyze image:", error);
+    logger.error("Failed to analyze image", { error });
     return NextResponse.json(
       {
         success: false,

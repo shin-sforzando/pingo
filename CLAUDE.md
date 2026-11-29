@@ -39,6 +39,7 @@ Pingoは、AIによる画像判定を活用したビンゴゲームです。
 - **標準ライブラリ優先** - 可能な限り標準ライブラリを使用
 - **Linter警告を無視しない**
 - **全コンポーネントにStorybookストーリーが必要**
+  - 例外: 見た目を持たないProviderや副作用だけのラッパー（`app/layout.tsx`、`AuthGuard`、`GoogleAnalytics`、`DndContextWrapper`）はストーリー不要
 
 ## 主要技術仕様
 

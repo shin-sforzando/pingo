@@ -86,6 +86,7 @@ export const Default: Story = {
             register: async () => {},
             logout: async () => {},
             updateUser: async () => {},
+            refreshUser: async () => {},
           }}
         >
           <Story />
@@ -115,6 +116,7 @@ export const WithoutGames: Story = {
           register: async () => {},
           logout: async () => {},
           updateUser: async () => {},
+          refreshUser: async () => {},
         }}
       >
         <Story />

@@ -23,6 +23,7 @@ import {
   processImage,
   revokeImagePreviewUrl,
 } from "@/lib/image-utils";
+import { logger } from "@/lib/logger";
 import { cn } from "@/lib/utils";
 import { submitImage } from "@/services/image-upload";
 import {
@@ -238,22 +239,14 @@ export function ImageUpload({
 
   // Handle upload
   const handleUpload = useCallback(async () => {
-    console.log("ℹ️ XXX: ~ ImageUpload.tsx ~ handleUpload called", {
-      hasPreview: !!preview,
-      hasProcessedImage: !!preview?.processedImage,
-      isUploading,
-      hasUser: !!user,
-    });
-
     if (!preview?.processedImage || isUploading) return;
 
     if (!user) {
-      console.log("ℹ️ XXX: ~ ImageUpload.tsx ~ Upload failed - no user");
-      onUploadComplete?.(false, undefined, "Authentication required");
+      logger.warn("Image upload aborted: no authenticated user", { gameId });
+      onUploadComplete?.(false, undefined, t("Common.notAuthenticated"));
       return;
     }
 
-    console.log("ℹ️ XXX: ~ ImageUpload.tsx ~ Starting upload");
     onUploadStart?.();
 
     try {
@@ -261,7 +254,7 @@ export function ImageUpload({
       const { auth } = await import("@/lib/firebase/client");
       const authToken = await auth.currentUser?.getIdToken();
       if (!authToken) {
-        throw new Error("Failed to get authentication token");
+        throw new Error(t("Auth.errors.missingToken"));
       }
 
       // Prepare submission data
@@ -274,10 +267,6 @@ export function ImageUpload({
         processedDimensions: preview.processedImage.processedDimensions,
       };
 
-      console.log("ℹ️ XXX: ~ ImageUpload.tsx ~ Submitting image", {
-        submissionData,
-      });
-
       // Submit image
       const result: ImageSubmissionResult = await submitImage(
         preview.processedImage,
@@ -285,7 +274,12 @@ export function ImageUpload({
         authToken,
       );
 
-      console.log("ℹ️ XXX: ~ ImageUpload.tsx ~ Upload successful", { result });
+      logger.debug("Image submitted", {
+        gameId,
+        submissionId: result.submissionId,
+        matchedCellId: result.matchedCellId ?? null,
+        acceptanceStatus: result.acceptanceStatus,
+      });
 
       // Track analytics based on match result
       // Note: hasUserConsent() check is now done inside each trackXxx function
@@ -307,14 +301,14 @@ export function ImageUpload({
             );
           }
         } catch (error) {
-          console.error("Failed to track analytics events:", error);
+          logger.error("Failed to track analytics events", { gameId, error });
         }
       } else {
         // Track when image was analyzed but didn't match any cell
         try {
           trackImageNoMatch(gameId);
         } catch (error) {
-          console.error("Failed to track no match:", error);
+          logger.error("Failed to track no match", { gameId, error });
         }
       }
 
@@ -324,11 +318,10 @@ export function ImageUpload({
       onUploadComplete?.(true, result);
     } catch (error) {
       const errorMessage =
-        error instanceof Error ? error.message : "Upload failed";
-      console.log("ℹ️ XXX: ~ ImageUpload.tsx ~ Upload failed", {
-        error,
-        errorMessage,
-      });
+        error instanceof Error
+          ? error.message
+          : t("ImageUpload.errors.uploadFailed");
+      logger.warn("Image upload failed", { gameId, error });
 
       // Track upload failure using type-safe error classification
       // Note: hasUserConsent() check is now done inside each trackXxx function
@@ -349,7 +342,10 @@ export function ImageUpload({
           trackImageUploadFailed(gameId, "unknown", errorMessage);
         }
       } catch (trackingError) {
-        console.error("Failed to track upload failure:", trackingError);
+        logger.error("Failed to track upload failure", {
+          gameId,
+          error: trackingError,
+        });
       }
 
       onUploadComplete?.(false, undefined, errorMessage);
@@ -362,6 +358,7 @@ export function ImageUpload({
     onUploadStart,
     onUploadComplete,
     handleRemove,
+    t,
   ]);
 
   const isInteractive = !disabled && !isUploading;
@@ -409,13 +406,14 @@ export function ImageUpload({
                 <div className="relative mx-auto max-w-xs">
                   <Image
                     src={preview.previewUrl}
-                    alt="Preview"
+                    alt={t("ImageUpload.previewAlt")}
                     width={320}
                     height={240}
                     className="h-auto w-full rounded-lg shadow-sm"
                     unoptimized={true}
                     onError={(error) => {
-                      console.error("Image preview error:", error);
+                      // The event is not logged because its target carries the image blob URL
+                      logger.error("Image preview failed to load");
                       error.currentTarget.style.display = "none";
                     }}
                   />

@@ -87,23 +87,6 @@ export enum LineType {
 }
 
 /**
- * Bingo line information
- */
-export interface CompletedLine {
-  type: LineType;
-  index: number;
-  completedAt: Date;
-}
-
-/**
- * Cell position in the bingo board
- */
-export interface CellPosition {
-  x: number;
-  y: number;
-}
-
-/**
  * API response structure
  */
 export interface ApiResponse<T> {

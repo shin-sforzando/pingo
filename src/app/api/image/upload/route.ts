@@ -3,6 +3,7 @@ import { getStorage } from "firebase-admin/storage";
 import { type NextRequest, NextResponse } from "next/server";
 import { ulid } from "ulid";
 import { adminAuth } from "@/lib/firebase/admin";
+import { logger } from "@/lib/logger";
 
 /**
  * Upload image directly to Google Cloud Storage via server
@@ -24,7 +25,7 @@ export async function POST(request: NextRequest) {
     try {
       decodedToken = await adminAuth.verifyIdToken(idToken);
     } catch (error) {
-      console.error("Authentication error:", error);
+      logger.error("Authentication error", { error });
       return NextResponse.json(
         { error: "Authentication failed" },
         { status: 401 },
@@ -112,7 +113,7 @@ export async function POST(request: NextRequest) {
       filePath,
     });
   } catch (error) {
-    console.error("Error uploading image:", error);
+    logger.error("Error uploading image", { error });
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 },

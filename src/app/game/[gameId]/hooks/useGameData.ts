@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { Participant } from "@/components/game/ParticipantsList";
 import { useAuth } from "@/contexts/AuthContext";
 import { useAuthenticatedFetch } from "@/hooks/useAuthenticatedFetch";
+import { logger } from "@/lib/logger";
 import type { Cell, Game, PlayerBoard, Submission } from "@/types/schema";
 
 interface GameDataState {
@@ -53,7 +54,7 @@ export function useGameData(gameId: string) {
         }));
       }
     } catch (error) {
-      console.error("Failed to refresh participants:", error);
+      logger.error("Failed to refresh participants", { gameId, error });
     }
   }, [user, gameId, authenticatedFetch]);
 
@@ -76,11 +77,11 @@ export function useGameData(gameId: string) {
           submissions: data.data || [],
         }));
       } else {
-        console.error(
-          "Failed to fetch submissions:",
-          response.status,
-          response.statusText,
-        );
+        logger.error("Failed to fetch submissions", {
+          gameId,
+          status: response.status,
+          statusText: response.statusText,
+        });
         // Prevent infinite loading by setting empty array
         setState((prev) => ({
           ...prev,
@@ -88,7 +89,7 @@ export function useGameData(gameId: string) {
         }));
       }
     } catch (error) {
-      console.error("Failed to refresh submissions:", error);
+      logger.error("Failed to refresh submissions", { gameId, error });
       setState((prev) => ({
         ...prev,
         submissions: [],
@@ -101,25 +102,14 @@ export function useGameData(gameId: string) {
    * Fetches game info, board layout, and player board state
    */
   const loadGameData = useCallback(async () => {
-    console.log("ℹ️ XXX: ~ useGameData.ts ~ loadGameData called", {
-      userExists: !!user,
-      gameId,
-      userId: user?.id,
-    });
-
     if (!user || !gameId) {
-      console.log(
-        "ℹ️ XXX: ~ useGameData.ts ~ Skipping loadGameData - missing user or gameId",
-      );
       return;
     }
 
     try {
-      console.log("ℹ️ XXX: ~ useGameData.ts ~ Starting game data load");
       setState((prev) => ({ ...prev, isLoading: true, error: null }));
 
       // Fetch game data
-      console.log("ℹ️ XXX: ~ useGameData.ts ~ Fetching game data");
       const gameResponse = await authenticatedFetch(`/api/game/${gameId}`);
       if (!gameResponse.ok) {
         const errorData = await gameResponse.json();
@@ -127,13 +117,8 @@ export function useGameData(gameId: string) {
       }
       const gameData = await gameResponse.json();
       const game: Game = gameData.data;
-      console.log("ℹ️ XXX: ~ useGameData.ts ~ Game data loaded", {
-        gameTitle: game.title,
-        requiredBingoLines: game.requiredBingoLines,
-      });
 
       // Fetch game board
-      console.log("ℹ️ XXX: ~ useGameData.ts ~ Fetching game board");
       const gameBoardResponse = await authenticatedFetch(
         `/api/game/${gameId}/board`,
       );
@@ -141,17 +126,14 @@ export function useGameData(gameId: string) {
       if (gameBoardResponse.ok) {
         const gameBoardData = await gameBoardResponse.json();
         gameBoard = gameBoardData.data?.cells || [];
-        console.log("ℹ️ XXX: ~ useGameData.ts ~ Game board loaded", {
-          cellCount: gameBoard?.length || 0,
-        });
       } else {
-        console.warn("ℹ️ XXX: ~ useGameData.ts ~ Failed to load game board", {
+        logger.warn("Failed to load game board", {
+          gameId,
           status: gameBoardResponse.status,
         });
       }
 
       // Fetch player board
-      console.log("ℹ️ XXX: ~ useGameData.ts ~ Fetching player board");
       const boardResponse = await authenticatedFetch(
         `/api/game/${gameId}/playerBoard/${user.id}`,
       );
@@ -159,18 +141,14 @@ export function useGameData(gameId: string) {
       if (boardResponse.ok) {
         const boardData = await boardResponse.json();
         playerBoard = boardData.data;
-        console.log("ℹ️ XXX: ~ useGameData.ts ~ Player board loaded", {
-          playerBoard,
-          completedLinesCount: playerBoard?.completedLines?.length || 0,
-          cellStatesCount: Object.keys(playerBoard?.cellStates || {}).length,
-        });
       } else {
-        console.warn("ℹ️ XXX: ~ useGameData.ts ~ Failed to load player board", {
+        logger.warn("Failed to load player board", {
+          gameId,
+          userId: user.id,
           status: boardResponse.status,
         });
       }
 
-      console.log("ℹ️ XXX: ~ useGameData.ts ~ Setting initial state");
       setState((prev) => ({
         ...prev,
         game,
@@ -181,7 +159,6 @@ export function useGameData(gameId: string) {
 
       // Load additional data in parallel
       // Only fetch submissions if user is participating in the game
-      console.log("ℹ️ XXX: ~ useGameData.ts ~ Loading additional data");
       const isParticipating = user.participatingGames?.includes(gameId);
       if (isParticipating) {
         await Promise.all([refreshParticipants(), refreshSubmissions()]);
@@ -189,14 +166,11 @@ export function useGameData(gameId: string) {
         // Non-participants can see participants but not submissions
         await refreshParticipants();
       }
-      console.log("ℹ️ XXX: ~ useGameData.ts ~ All data loaded successfully");
+      logger.debug("Game data loaded", { gameId });
     } catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : "Failed to load game data";
-      console.error("ℹ️ XXX: ~ useGameData.ts ~ Error loading game data:", {
-        error,
-        errorMessage,
-      });
+      logger.error("Failed to load game data", { gameId, error });
       setState((prev) => ({
         ...prev,
         error: errorMessage,
@@ -216,16 +190,7 @@ export function useGameData(gameId: string) {
    * Enables immediate UI updates when cells are opened via image submissions
    */
   useEffect(() => {
-    console.log("ℹ️ XXX: ~ useGameData.ts ~ Setting up Firestore listener", {
-      userExists: !!user,
-      gameId,
-      userId: user?.id,
-    });
-
     if (!user || !gameId) {
-      console.log(
-        "ℹ️ XXX: ~ useGameData.ts ~ Skipping listener setup - missing user or gameId",
-      );
       return;
     }
 
@@ -233,7 +198,6 @@ export function useGameData(gameId: string) {
 
     const setupRealtimeListener = async () => {
       try {
-        console.log("ℹ️ XXX: ~ useGameData.ts ~ Importing Firebase modules");
         const { firestore } = await import("@/lib/firebase/client");
         const { doc, onSnapshot } = await import("firebase/firestore");
 
@@ -245,36 +209,11 @@ export function useGameData(gameId: string) {
           user.id,
         );
 
-        console.log(
-          "ℹ️ XXX: ~ useGameData.ts ~ Setting up onSnapshot listener",
-          {
-            path: `games/${gameId}/playerBoards/${user.id}`,
-          },
-        );
-
         unsubscribe = onSnapshot(
           playerBoardRef,
           (doc) => {
-            console.log(
-              "ℹ️ XXX: ~ useGameData.ts ~ Firestore snapshot received",
-              {
-                docExists: doc.exists(),
-                docId: doc.id,
-                metadata: doc.metadata,
-              },
-            );
-
             if (doc.exists()) {
               const data = doc.data();
-              console.log(
-                "ℹ️ XXX: ~ useGameData.ts ~ PlayerBoard data from Firestore",
-                {
-                  rawData: data,
-                  cellStatesCount: Object.keys(data.cellStates || {}).length,
-                  completedLinesCount: (data.completedLines || []).length,
-                },
-              );
-
               const playerBoard: PlayerBoard = {
                 userId: data.userId,
                 cells: data.cells || [], // Player's board layout (may be shuffled)
@@ -282,47 +221,37 @@ export function useGameData(gameId: string) {
                 completedLines: data.completedLines || [],
               };
 
-              console.log(
-                "ℹ️ XXX: ~ useGameData.ts ~ Updating playerBoard state",
-                {
-                  playerBoard,
-                  completedLinesDetails: playerBoard.completedLines,
-                },
-              );
-
               setState((prev) => ({
                 ...prev,
                 playerBoard,
               }));
             } else {
-              console.log(
-                "ℹ️ XXX: ~ useGameData.ts ~ PlayerBoard document does not exist",
-              );
+              logger.debug("Player board document does not exist", {
+                gameId,
+                userId: user.id,
+              });
             }
           },
           (error) => {
-            console.error(
-              "ℹ️ XXX: ~ useGameData.ts ~ Real-time listener error:",
+            logger.error("Player board listener error", {
+              gameId,
+              userId: user.id,
               error,
-            );
+            });
           },
         );
-
-        console.log(
-          "ℹ️ XXX: ~ useGameData.ts ~ Firestore listener setup completed",
-        );
       } catch (error) {
-        console.error(
-          "ℹ️ XXX: ~ useGameData.ts ~ Failed to setup real-time listener:",
+        logger.error("Failed to set up player board listener", {
+          gameId,
+          userId: user.id,
           error,
-        );
+        });
       }
     };
 
     setupRealtimeListener();
 
     return () => {
-      console.log("ℹ️ XXX: ~ useGameData.ts ~ Cleaning up Firestore listener");
       if (unsubscribe) {
         unsubscribe();
       }

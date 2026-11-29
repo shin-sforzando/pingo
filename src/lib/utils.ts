@@ -2,6 +2,7 @@ import { type ClassValue, clsx } from "clsx";
 import { format, formatRelative } from "date-fns";
 import { enUS, ja } from "date-fns/locale";
 import { twMerge } from "tailwind-merge";
+import { logger } from "@/lib/logger";
 
 /**
  * Combines and merges class names, resolving Tailwind CSS conflicts.
@@ -39,7 +40,7 @@ export function formatDate(
       locale: locale === "ja" ? ja : enUS,
     });
   } catch (error) {
-    console.error("Error formatting date:", error);
+    logger.error("Error formatting date", { error });
     return "";
   }
 }
@@ -66,7 +67,7 @@ export function formatRelativeDate(
       locale: locale === "ja" ? ja : enUS,
     });
   } catch (error) {
-    console.error("Error formatting relative date:", error);
+    logger.error("Error formatting relative date", { error });
     return "";
   }
 }

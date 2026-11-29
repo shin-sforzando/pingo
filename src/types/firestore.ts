@@ -137,22 +137,6 @@ export function dateToISOString(date: Date | null | undefined): string | null {
 }
 
 /**
- * Base document interface with timestamp fields
- */
-export interface BaseDocument {
-  createdAt: TimestampInterface;
-  updatedAt?: TimestampInterface | null;
-}
-
-/**
- * Base model interface with Date fields
- */
-export interface BaseModel {
-  createdAt: Date;
-  updatedAt?: Date | null;
-}
-
-/**
  * Convert document timestamps to model dates
  */
 export function convertTimestampsToDate<T extends Record<string, unknown>>(

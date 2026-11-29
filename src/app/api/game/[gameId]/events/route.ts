@@ -7,6 +7,7 @@ import {
   AdminGameParticipationService,
   AdminGameService,
 } from "@/lib/firebase/admin-collections";
+import { logger } from "@/lib/logger";
 import type { ApiResponse } from "@/types/common";
 import { type Event, eventSchema } from "@/types/schema";
 
@@ -138,7 +139,7 @@ export async function GET(
       data: events,
     });
   } catch (error) {
-    console.error("Get events error:", error);
+    logger.error("Get events error", { error });
     return NextResponse.json(
       {
         success: false,
@@ -235,16 +236,14 @@ export async function POST(
     // Save event using data access layer
     await AdminEventService.createEvent(gameId, event);
 
-    console.log(
-      `ℹ️ XXX: ~ route.ts ~ Created event: ${eventId} for game: ${gameId} by user: ${userId}`,
-    );
+    logger.debug("Created event", { eventId, gameId, userId });
 
     return NextResponse.json({
       success: true,
       data: event,
     });
   } catch (error) {
-    console.error("Create event error:", error);
+    logger.error("Create event error", { error });
     return NextResponse.json(
       {
         success: false,
