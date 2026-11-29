@@ -8,7 +8,7 @@ interface CheckIssue {
   reason: string;
 }
 
-describe("subjects/check API", () => {
+describe("subjects/check API", { retry: 2 }, () => {
   // Skip all tests if GEMINI_API_KEY is not available
   beforeAll(() => {
     if (!process.env.GEMINI_API_KEY) {

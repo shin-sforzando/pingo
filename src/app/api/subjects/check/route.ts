@@ -4,6 +4,7 @@ import { z } from "zod";
 import type { Locale } from "@/i18n/config";
 import { GEMINI_MODEL, GEMINI_THINKING_CONFIG } from "@/lib/gemini-config";
 import { logger } from "@/lib/logger";
+import { normalizeSubjectCheck } from "@/lib/subject-check";
 import { getUserLocale } from "@/services/locale";
 
 const checkSubjectsSchema = z.object({
@@ -14,16 +15,6 @@ const checkSubjectsSchema = z.object({
 });
 
 type CheckSubjectsRequest = z.infer<typeof checkSubjectsSchema>;
-
-interface CheckIssue {
-  subject: string;
-  reason: string;
-}
-
-interface CheckResponse {
-  ok: boolean;
-  issues?: CheckIssue[];
-}
 
 // Define response schema for structured output
 const responseSchema = {
@@ -161,14 +152,7 @@ export async function POST(request: NextRequest) {
       // With structured output, we should get clean JSON without markdown
       const parsedResponse = JSON.parse(text);
 
-      // Decide from the issues themselves, not from the model's ok flag or the
-      // mere presence of the field: Gemini 3 returns `issues: []` alongside
-      // ok: true, which an existence check misread as a failure
-      const issues: CheckIssue[] = Array.isArray(parsedResponse.issues)
-        ? parsedResponse.issues
-        : [];
-      const jsonResponse: CheckResponse =
-        issues.length > 0 ? { ok: false, issues } : { ok: true };
+      const jsonResponse = normalizeSubjectCheck(parsedResponse);
 
       // Always return with 200 status since we're explicitly checking for issues
       return NextResponse.json(jsonResponse);
