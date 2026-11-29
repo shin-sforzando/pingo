@@ -1,65 +1,131 @@
 name: Claude Code Review
 
+# Based on the official example:
+# https://github.com/anthropics/claude-code-action/blob/main/examples/pr-review-comprehensive.yml
+# The official code-review plugin is not used because it skips PRs that already
+# have a Claude comment, while this repository re-reviews on every push.
+
 on:
   pull_request:
-    types: [opened, synchronize]
-    # Optional: Only run on specific file changes
-    # paths:
-    #   - "src/**/*.ts"
-    #   - "src/**/*.tsx"
-    #   - "src/**/*.js"
-    #   - "src/**/*.jsx"
+    types: [opened, synchronize, ready_for_review, reopened]
+
+# A newer push makes an in-flight review obsolete; cancel it to save usage and
+# avoid comments about code that has already changed
+concurrency:
+  group: claude-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 jobs:
   claude-review:
-    # Optional: Filter by PR author
-    # if: |
-    #   github.event.pull_request.user.login == 'external-contributor' ||
-    #   github.event.pull_request.user.login == 'new-developer' ||
-    #   github.event.pull_request.author_association == 'FIRST_TIME_CONTRIBUTOR'
+    # Drafts are reviewed once they become ready (ready_for_review).
+    # Dependabot-triggered runs cannot read Actions secrets, so they would only fail.
+    if: >-
+      github.event.pull_request.draft == false &&
+      github.event.pull_request.user.login != 'dependabot[bot]'
 
     runs-on: ubuntu-latest
     permissions:
       contents: read
       pull-requests: write
-      issues: write
       id-token: write
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 1
+          # Full history so the next step can diff against the previously reviewed commit
+          fetch-depth: 0
+          # Do not leave GITHUB_TOKEN in .git for anything later in the job to read;
+          # claude-code-action sets up its own authentication
+          persist-credentials: false
+
+      # Computed here instead of letting Claude run git: `git diff` options such as
+      # --output, --no-index and --ext-diff could write files, read outside the repo
+      # or execute commands if a prompt injection in the PR steered Claude to them.
+      - name: Prepare diff since the last review
+        id: since-last-review
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          mkdir -p .review-context
+
+          # Only trust markers written by the review bot itself, not by PR participants
+          previous_sha=$(gh pr view "$PR_NUMBER" --json comments \
+            --jq '.comments[] | select(.author.login == "github-actions" or .author.login == "claude") | .body' \
+            | grep -oE 'Reviewed commit: [0-9a-f]{40}' | tail -n 1 | cut -d' ' -f3 || true)
+
+          if [ -z "$previous_sha" ]; then
+            echo "No previous review found; Claude will review the full diff"
+            exit 0
+          fi
+
+          # A force push can drop the old commit or move it off the branch's history
+          if ! git cat-file -e "${previous_sha}^{commit}" 2>/dev/null \
+            || ! git merge-base --is-ancestor "$previous_sha" "$HEAD_SHA"; then
+            echo "Previous review commit $previous_sha is not an ancestor of HEAD; treating as a first review"
+            exit 0
+          fi
+
+          git diff "$previous_sha" "$HEAD_SHA" > .review-context/since-last-review.diff
+          echo "previous_sha=$previous_sha" >> "$GITHUB_OUTPUT"
+          echo "Wrote diff since $previous_sha ($(wc -l < .review-context/since-last-review.diff) lines)"
 
       - name: Run Claude Code Review
         id: claude-review
-        uses: anthropics/claude-code-action@v1
+        uses: anthropics/claude-code-action@4411a9e9b0283becf4b924f7bce360fd7756c78c # v1.0.290
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          # Enable progress tracking to post comments on PRs
           track_progress: true
-          # Enable commit signing for security
           use_commit_signing: true
 
           prompt: |
             REPO: ${{ github.repository }}
             PR NUMBER: ${{ github.event.pull_request.number }}
+            HEAD SHA: ${{ github.event.pull_request.head.sha }}
 
-            このプルリクエストをレビューして、以下の観点からフィードバックを提供してください:
+            このプルリクエストをレビューしてください。リポジトリの CLAUDE.md をスタイルと規約の基準にしてください。
+
+            ## 手順
+
+            1. 過去のレビューがあるか確認する
+               - 前回レビューしたコミット: `${{ steps.since-last-review.outputs.previous_sha || 'なし（初回レビュー）' }}`
+               - 前回のコミットがある場合は、この PR に投稿された前回のレビューコメントも `gh pr view` で確認する。
+            2. 変更を確認する
+               - `gh pr diff` で差分全体を確認する。
+               - 2回目以降のレビューでは、`.review-context/since-last-review.diff`（前回のコミットから HEAD までの差分）を Read で読み、前回から追加された変更を重点的に確認する。
+            3. 指摘する前に、該当ファイルの現在の内容を Read で読む
+               - 差分の断片や、過去のコメントの内容だけを根拠に指摘しない。
+               - 読んでいないファイルについては指摘しない。
+            4. 2回目以降のレビューでは、前回の指摘を1件ずつ、該当ファイルを読み直して確認する
+               - 修正されていれば「解決済み」に分類し、指摘として繰り返さない。
+               - 過去のコメントは参考情報にすぎない。その内容が今のコードでも当てはまるかを、必ず自分で確かめる。
+
+            ## 観点
+
             - コード品質とベストプラクティス
             - 既存コードとの一貫性
-            - パフォーマンスやセキュリティ上の懸念
+            - バグ、パフォーマンス、セキュリティ上の懸念
+            - テストの過不足
 
-            リポジトリのCLAUDE.mdをスタイルと規約のガイダンスとして使用してください。
-            レビューが完了したら、`gh pr comment` コマンドを使用してレビュー結果をコメント投稿してください。
+            ## 投稿のしかた
+
+            - 特定の行への指摘は、`mcp__github_inline_comment__create_inline_comment` でインラインコメントとして投稿する。
+            - 全体の所見は、トップレベルのコメントとしてまとめる。次の節を含める。
+              - 「確認したファイル」: 実際に Read で読んだファイルの一覧
+              - 「前回指摘の状況」: 2回目以降のみ。解決済み・未解決をそれぞれ1行ずつ
+              - 「新しい指摘」
+              - 「総評」
+            - トップレベルのコメントの最終行には、必ず `Reviewed commit: ${{ github.event.pull_request.head.sha }}` と書く（次回のレビューで差分の起点にするため）。
+
             **重要: 全てのコメントは必ず日本語で記述してください。**
 
-          # See https://github.com/anthropics/claude-code-action/blob/main/docs/usage.md
-          # or https://docs.claude.com/en/docs/claude-code/cli-reference for available options
+          # default mode makes --allowedTools a strict allowlist; auto mode (the
+          # action's default) may not honor it as one. git is deliberately absent:
+          # the incremental diff is prepared by the step above.
           claude_args: |
-            --allowedTools "mcp__github_inline_comment__create_inline_comment"
-            --allowedTools "Bash(gh pr comment:*)"
-            --allowedTools "Bash(gh pr diff:*)"
-            --allowedTools "Bash(gh pr list:*)"
-            --allowedTools "Bash(gh pr view:*)"
+            --permission-mode default
+            --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*)"

@@ -34,6 +34,8 @@ Pingo: Bingo game where AI judges based on photos
   - [Required Secrets in Secret Manager](#required-secrets-in-secret-manager)
   - [Manual Deployment](#manual-deployment)
   - [Deployment Configuration](#deployment-configuration)
+- [Claude Code GitHub Actions](#claude-code-github-actions)
+  - [Rotating `CLAUDE_CODE_OAUTH_TOKEN`](#rotating-claude_code_oauth_token)
 - [Misc](#misc)
 
 ## Prerequisites
@@ -280,6 +282,40 @@ gcloud builds submit --config=cloudbuild.yaml
 - **Image Registry**: Artifact Registry (`asia-northeast1-docker.pkg.dev`)
 
 For detailed configuration, see `cloudbuild.yaml` and `Dockerfile`.
+
+## Claude Code GitHub Actions
+
+Two workflows run Claude Code through [`anthropics/claude-code-action`](https://github.com/anthropics/claude-code-action):
+
+- `.github/workflows/claude-code-review.yml`: reviews every non-draft pull request on each push. Re-reviews check whether earlier findings were fixed, starting from the `Reviewed commit:` line of the previous review.
+- `.github/workflows/claude.yml`: responds to `@claude` mentions in issues and pull requests.
+
+Both authenticate with the `CLAUDE_CODE_OAUTH_TOKEN` repository secret, which uses a Claude subscription instead of API billing.
+
+### Rotating `CLAUDE_CODE_OAUTH_TOKEN`
+
+The token from `claude setup-token` is valid for **one year**.
+
+- **Last rotated**: 2026-11-28
+- **Next rotation**: by 2027-11
+
+An expired token makes every Claude run fail after about 2 seconds with zero cost, because authentication fails before the model processes anything.
+
+Rotate it from a regular terminal. `claude setup-token` is interactive and does not work through Claude Code's `!` prefix.
+
+```shell
+# Opens a browser to authorize, then prints the token
+claude setup-token
+
+# Paste the token when prompted; it is not echoed or saved in shell history
+gh secret set CLAUDE_CODE_OAUTH_TOKEN
+```
+
+Then update the dates above.
+
+Dependabot pull requests are not reviewed. Workflows triggered by Dependabot cannot read Actions secrets.
+
+Workflow actions are pinned to commit SHAs, and `.github/dependabot.yml` keeps them up to date.
 
 ## Misc
 
