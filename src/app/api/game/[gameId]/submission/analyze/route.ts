@@ -3,7 +3,6 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { resolveCellId } from "@/lib/cell-utils";
-import { GEMINI_MODEL, GEMINI_THINKING_BUDGET } from "@/lib/constants";
 import { adminAuth } from "@/lib/firebase/admin";
 import {
   AdminGameBoardService,
@@ -11,6 +10,7 @@ import {
   AdminGameService,
   AdminPlayerBoardService,
 } from "@/lib/firebase/admin-collections";
+import { GEMINI_MODEL, GEMINI_THINKING_CONFIG } from "@/lib/gemini-config";
 import { logger } from "@/lib/logger";
 import type { ApiResponse } from "@/types/common";
 import { AcceptanceStatus } from "@/types/common";
@@ -302,9 +302,7 @@ export async function POST(
       config: {
         responseMimeType: "application/json",
         responseSchema,
-        thinkingConfig: {
-          thinkingBudget: GEMINI_THINKING_BUDGET,
-        },
+        thinkingConfig: GEMINI_THINKING_CONFIG,
       },
     });
 

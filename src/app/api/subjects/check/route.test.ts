@@ -367,7 +367,9 @@ describe("subjects/check API", () => {
     const req = createApiRequest("/api/subjects/check", "POST", {
       subjects: [
         "赤い自転車",
-        "赤いバイク",
+        // Not "バイク": in Japanese it usually means a motorcycle, so a model
+        // correctly treats it as a different subject from a bicycle
+        "赤いチャリ",
         "緑の公園のベンチ",
         "公園のベンチ",
         "白い教会の尖塔",
@@ -385,7 +387,7 @@ describe("subjects/check API", () => {
 
     // At least one of the duplicates should be detected
     const duplicates = [
-      ["赤い自転車", "赤いバイク"],
+      ["赤い自転車", "赤いチャリ"],
       ["緑の公園のベンチ", "公園のベンチ"],
     ];
 

@@ -2,7 +2,7 @@ import { GoogleGenAI, Type } from "@google/genai";
 import { type NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import type { Locale } from "@/i18n/config";
-import { GEMINI_MODEL, GEMINI_THINKING_BUDGET } from "@/lib/constants";
+import { GEMINI_MODEL, GEMINI_THINKING_CONFIG } from "@/lib/gemini-config";
 import { logger } from "@/lib/logger";
 import { getUserLocale } from "@/services/locale";
 
@@ -84,8 +84,8 @@ Each subject must meet ALL of the following criteria:
 - Be a concrete noun or short descriptive phrase that clearly identifies a photo target
 - Be visually identifiable in a photograph
 - Be unambiguous and specific enough for players to understand what to photograph
-- Contain NO explicit violence, illegal activities, or adult/sexual content
-- Be unique within the list (not duplicated or too similar to other subjects)
+- Be suitable for a family-friendly game played by children: NO weapons, violence, illegal activities, adult/sexual content, tobacco, alcohol, or drugs
+- Be unique within the list: when BOTH appear in the list above, reject exact duplicates, the same thing under another name (e.g., "Dog" and "Puppy"), and a subject that is just a more specific version of another (e.g., "Cat" and "Black cat"); different objects from the same category (e.g., different tools or different foods) are NOT duplicates
 
 IMPORTANT: Do NOT reject subjects based on:
 - Allergies or dietary restrictions (e.g., "sushi", "peanuts", "milk" are acceptable)
@@ -98,6 +98,7 @@ ${subjects.map((subject) => `- "${subject}"`).join("\n")}
 
 If all subjects are appropriate, respond with ok: true.
 If there are issues, provide a list of issues with the subject and reason in ${language || "ja"}.
+Include ONLY subjects that fail a criterion; never list an acceptable subject in issues.
 Ensure reasons clearly explain which criteria were not met.`;
 };
 
@@ -144,9 +145,7 @@ export async function POST(request: NextRequest) {
       config: {
         responseMimeType: "application/json",
         responseSchema,
-        thinkingConfig: {
-          thinkingBudget: GEMINI_THINKING_BUDGET,
-        },
+        thinkingConfig: GEMINI_THINKING_CONFIG,
       },
     });
 
@@ -162,10 +161,14 @@ export async function POST(request: NextRequest) {
       // With structured output, we should get clean JSON without markdown
       const parsedResponse = JSON.parse(text);
 
-      // Normalize the response to match our expected format
-      const jsonResponse: CheckResponse = parsedResponse.issues
-        ? { ok: false, issues: parsedResponse.issues }
-        : { ok: true };
+      // Decide from the issues themselves, not from the model's ok flag or the
+      // mere presence of the field: Gemini 3 returns `issues: []` alongside
+      // ok: true, which an existence check misread as a failure
+      const issues: CheckIssue[] = Array.isArray(parsedResponse.issues)
+        ? parsedResponse.issues
+        : [];
+      const jsonResponse: CheckResponse =
+        issues.length > 0 ? { ok: false, issues } : { ok: true };
 
       // Always return with 200 status since we're explicitly checking for issues
       return NextResponse.json(jsonResponse);

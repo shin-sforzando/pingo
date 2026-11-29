@@ -65,19 +65,18 @@ vi.mock("@/lib/firebase/admin-collections", () => ({
 // Mock Google GenAI
 let mockGenerateContent: ReturnType<typeof vi.fn>;
 
-vi.mock("@google/genai", () => {
+// Partial mock: only the client is faked, so real enums (Type, ThinkingLevel)
+// imported by the route and gemini-config keep working without listing each one
+vi.mock("@google/genai", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@google/genai")>();
   const mockFn = vi.fn();
   return {
+    ...actual,
     GoogleGenAI: vi.fn(() => ({
       models: {
         generateContent: mockFn,
       },
     })),
-    Type: {
-      OBJECT: "OBJECT",
-      STRING: "STRING",
-      NUMBER: "NUMBER",
-    },
     __getMockGenerateContent: () => mockFn,
   };
 });
