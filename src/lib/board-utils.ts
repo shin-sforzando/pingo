@@ -119,7 +119,7 @@ export function isValidBoardStructure(cells: Cell[]): boolean {
   const centerCell = positionMap.get(
     `${BOARD_CENTER_COORD},${BOARD_CENTER_COORD}`,
   );
-  if (!centerCell || !centerCell.isFree) {
+  if (!centerCell?.isFree) {
     return false;
   }
 

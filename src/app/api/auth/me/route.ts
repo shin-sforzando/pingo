@@ -15,7 +15,7 @@ export async function GET(
   try {
     // Get authorization header
     const authHeader = request.headers.get("Authorization");
-    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    if (!authHeader?.startsWith("Bearer ")) {
       return NextResponse.json(
         {
           success: false,

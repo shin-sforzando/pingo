@@ -427,6 +427,60 @@ function parseArguments(args: string[]):
 async function main(): Promise<void>
 </file>
 
+<file path="src/app/api/auth/login/route.test.ts">
+import bcrypt from "bcrypt";
+import type { NextResponse } from "next/server";
+import { ulid } from "ulid";
+import {
+  afterAll,
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
+import { adminAuth, adminFirestore } from "@/lib/firebase/admin";
+import {
+  cleanupTestUsers,
+  createApiRequest,
+  generateTestUsername,
+} from "@/test/helpers/api-test-helpers";
+import { userToFirestoreForTest } from "@/test/helpers/firebase-test-helpers";
+import type { ApiResponse } from "@/types/common";
+⋮----
+import type { User } from "@/types/schema";
+⋮----
+import { POST } from "./route";
+</file>
+
+<file path="src/app/api/auth/logout/route.test.ts">
+import bcrypt from "bcrypt";
+import type { NextResponse } from "next/server";
+import { ulid } from "ulid";
+import {
+  afterAll,
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
+import { adminAuth, adminFirestore } from "@/lib/firebase/admin";
+import {
+  cleanupTestUsers,
+  createApiRequest,
+  generateTestUsername,
+} from "@/test/helpers/api-test-helpers";
+import { userToFirestoreForTest } from "@/test/helpers/firebase-test-helpers";
+import type { ApiResponse } from "@/types/common";
+⋮----
+import type { User } from "@/types/schema";
+⋮----
+import { POST } from "./route";
+</file>
+
 <file path="src/app/api/auth/logout/route.ts">
 import { type NextRequest, NextResponse } from "next/server";
 ⋮----
@@ -436,6 +490,33 @@ import type { ApiResponse } from "@/types/common";
 export async function POST(
   request: NextRequest,
 ): Promise<NextResponse<ApiResponse<
+</file>
+
+<file path="src/app/api/auth/me/route.test.ts">
+import bcrypt from "bcrypt";
+import type { NextResponse } from "next/server";
+import { ulid } from "ulid";
+import {
+  afterAll,
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
+import { adminAuth, adminFirestore } from "@/lib/firebase/admin";
+import {
+  cleanupTestUsers,
+  createApiRequest,
+  generateTestUsername,
+} from "@/test/helpers/api-test-helpers";
+import { userToFirestoreForTest } from "@/test/helpers/firebase-test-helpers";
+import type { ApiResponse } from "@/types/common";
+⋮----
+import type { User } from "@/types/schema";
+⋮----
+import { GET } from "./route";
 </file>
 
 <file path="src/app/api/auth/me/route.ts">
@@ -451,10 +532,149 @@ export async function GET(
 ): Promise<NextResponse<ApiResponse<
 </file>
 
+<file path="src/app/api/auth/register/route.test.ts">
+import type { NextResponse } from "next/server";
+import {
+  afterAll,
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
+import { adminAuth, adminFirestore } from "@/lib/firebase/admin";
+import {
+  cleanupTestUsers,
+  createApiRequest,
+  generateTestUsername,
+} from "@/test/helpers/api-test-helpers";
+import { userToFirestoreForTest } from "@/test/helpers/firebase-test-helpers";
+import type { ApiResponse } from "@/types/common";
+import type { User } from "@/types/schema";
+⋮----
+import { POST } from "./route";
+</file>
+
+<file path="src/app/api/auth/update/route.test.ts">
+import bcrypt from "bcrypt";
+import type { NextResponse } from "next/server";
+import { ulid } from "ulid";
+import {
+  afterAll,
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
+import { adminAuth, adminFirestore } from "@/lib/firebase/admin";
+import {
+  cleanupTestUsers,
+  createApiRequest,
+  generateTestUsername,
+} from "@/test/helpers/api-test-helpers";
+import { userToFirestoreForTest } from "@/test/helpers/firebase-test-helpers";
+import type { ApiResponse } from "@/types/common";
+⋮----
+import type { User } from "@/types/schema";
+⋮----
+import { PUT } from "./route";
+</file>
+
+<file path="src/app/api/game/[gameId]/board/route.ts">
+import { NextResponse } from "next/server";
+import { AdminGameBoardService } from "@/lib/firebase/admin-collections";
+import type { ApiResponse } from "@/types/common";
+import type { GameBoard } from "@/types/schema";
+⋮----
+export async function GET(
+  _request: Request,
+  { params }: { params: Promise<{ gameId: string }> },
+): Promise<NextResponse<ApiResponse<GameBoard>>>
+</file>
+
+<file path="src/app/api/game/[gameId]/participants/route.ts">
+import { NextResponse } from "next/server";
+import { AdminGameParticipationService } from "@/lib/firebase/admin-collections";
+import type { ApiResponse } from "@/types/common";
+⋮----
+export async function GET(
+  _request: Request,
+  { params }: { params: Promise<{ gameId: string }> },
+): Promise<
+  NextResponse<
+    ApiResponse<
+      Array<{
+        id: string;
+        username: string;
+        completedLines: number;
+        submissionCount: number;
+      }>
+    >
+  >
+> {
+  try {
+    const { gameId } = await params;
+
+if (!gameId)
+</file>
+
 <file path="src/app/api/health/route.test.ts">
 import { NextResponse } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GET } from "./route";
+</file>
+
+<file path="src/app/api/health/route.ts">
+import { NextResponse } from "next/server";
+import { dateToISOString } from "@/types/firestore";
+⋮----
+export async function GET()
+</file>
+
+<file path="src/app/api/image/getUploadUrl/route.test.ts">
+import type { DecodedIdToken } from "firebase-admin/auth";
+import { getStorage } from "firebase-admin/storage";
+import type { NextRequest } from "next/server";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { adminAuth } from "@/lib/firebase/admin";
+import { POST } from "./route";
+⋮----
+const createMockRequest = (
+    body: unknown,
+    authHeader?: string,
+): NextRequest =>
+</file>
+
+<file path="src/app/api/image/upload/route.ts">
+import type { DecodedIdToken } from "firebase-admin/auth";
+import { getStorage } from "firebase-admin/storage";
+import { type NextRequest, NextResponse } from "next/server";
+import { ulid } from "ulid";
+import { adminAuth } from "@/lib/firebase/admin";
+⋮----
+export async function POST(request: NextRequest)
+</file>
+
+<file path="src/app/debug/image-upload/page.tsx">
+import { useState } from "react";
+import { ImageUpload } from "@/components/game/ImageUpload";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import type { ImageSubmissionResult, ProcessedImage } from "@/types/schema";
+⋮----
+export default function ImageUploadDebugPage()
+⋮----
+const handleUploadStart = () =>
+⋮----
+const handleUploadComplete = (
+    success: boolean,
+    result?: ImageSubmissionResult,
+    error?: string,
+) =>
+⋮----
+const handleImageProcessed = (processedImage: ProcessedImage) =>
 </file>
 
 <file path="src/app/game/[gameId]/components/ErrorDisplay.tsx">
@@ -466,6 +686,34 @@ interface ErrorDisplayProps {
 }
 ⋮----
 export function ErrorDisplay(
+</file>
+
+<file path="src/app/game/[gameId]/hooks/useImageSubmission.ts">
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { ConfettiRef } from "@/components/magicui/confetti";
+import type { ImageSubmissionResult } from "@/types/schema";
+⋮----
+type UploadCompleteHandler = (
+  success: boolean,
+  result?: ImageSubmissionResult,
+  error?: string,
+) => void;
+⋮----
+interface UseImageSubmissionProps {
+  refreshParticipants: () => Promise<void>;
+  refreshSubmissions: () => Promise<void>;
+  setIsUploading: (isUploading: boolean) => void;
+  confettiRef?: React.RefObject<ConfettiRef>;
+}
+⋮----
+export function useImageSubmission({
+  refreshParticipants,
+  refreshSubmissions,
+  setIsUploading,
+  confettiRef,
+}: UseImageSubmissionProps)
+⋮----
+const randomInRange = (min: number, max: number)
 </file>
 
 <file path="src/app/game/[gameId]/utils/gameDataTransforms.ts">
@@ -504,6 +752,20 @@ body {
 import { HyperText } from "@/components/magicui/hyper-text";
 ⋮----
 export default function Loading()
+</file>
+
+<file path="src/components/auth/AuthGuard.tsx">
+import { useRouter } from "next/navigation";
+import { type ReactNode, useEffect } from "react";
+import Loading from "@/app/loading";
+import { useAuth } from "@/contexts/AuthContext";
+⋮----
+interface AuthGuardProps {
+  children: ReactNode;
+  redirectTo?: string;
+}
+⋮----
+export function AuthGuard(
 </file>
 
 <file path="src/components/auth/LoginForm.tsx">
@@ -559,6 +821,208 @@ export interface InfoCardProps {
 export function InfoCard(
 </file>
 
+<file path="src/components/game/QRCodeCard.tsx">
+import { QRCodeSVG } from "qrcode.react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+⋮----
+export interface QRCodeCardProps {
+  gameId: string;
+  url: string;
+  size?: number;
+}
+⋮----
+export function QRCodeCard(
+</file>
+
+<file path="src/components/game/SubjectItem.tsx">
+import { GripVertical, X } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
+⋮----
+export interface SubjectItemProps {
+
+
+
+  subject: string;
+
+
+
+  isAdopted: boolean;
+
+
+
+  index: number;
+
+
+
+  className?: string;
+
+
+
+  onSubjectChange: (value: string, index: number) => void;
+
+
+
+  onDelete: (index: number) => void;
+
+
+
+  isDragging?: boolean;
+
+
+
+  dragHandleProps?: Record<string, unknown>;
+
+
+
+  error?: string;
+}
+⋮----
+const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) =>
+⋮----
+const handleInputBlur = () =>
+⋮----
+className=
+</file>
+
+<file path="src/components/game/SubjectList.tsx">
+import {
+  closestCenter,
+  type DragEndEvent,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+} from "@dnd-kit/core";
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import { Plus } from "lucide-react";
+import dynamic from "next/dynamic";
+import { useTranslations } from "next-intl";
+import { useId } from "react";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { SubjectItem } from "./SubjectItem";
+⋮----
+export interface Subject {
+  id: string;
+  text: string;
+  error?: string;
+}
+⋮----
+export interface SubjectListProps {
+
+
+
+  subjects: Subject[];
+
+
+
+  maxAdopted?: number;
+
+
+
+  className?: string;
+
+
+
+  onSubjectsChange: (subjects: Subject[]) => void;
+}
+⋮----
+const handleSubjectChange = (value: string, index: number) =>
+⋮----
+const handleDelete = (index: number) =>
+⋮----
+const handleAddSubject = () =>
+⋮----
+// Get translations
+⋮----
+// Handle drag end event
+const handleDragEnd = (event: DragEndEvent) =>
+⋮----
+// Dynamic import DndContextWrapper with SSR disabled
+⋮----
+<div className=
+</file>
+
+<file path="src/components/layout/Footer.browser.test.tsx">
+import { page } from "@vitest/browser/context";
+import { NextIntlClientProvider } from "next-intl";
+import type React from "react";
+import { describe, expect, it, vi } from "vitest";
+import { render } from "vitest-browser-react";
+import enMessages from "../../../messages/en.json";
+import jaMessages from "../../../messages/ja.json";
+import { Footer } from "./Footer";
+</file>
+
+<file path="src/components/layout/Header.browser.test.tsx">
+import { page } from "@vitest/browser/context";
+import { NextIntlClientProvider } from "next-intl";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { render } from "vitest-browser-react";
+import enMessages from "../../../messages/en.json";
+import jaMessages from "../../../messages/ja.json";
+import { Header } from "./Header";
+</file>
+
+<file path="src/components/layout/LanguageSwitcher.browser.test.tsx">
+import { page, userEvent } from "@vitest/browser/context";
+import { NextIntlClientProvider } from "next-intl";
+import { describe, expect, it, vi } from "vitest";
+import { render } from "vitest-browser-react";
+import enMessages from "../../../messages/en.json";
+import jaMessages from "../../../messages/ja.json";
+import { LanguageSwitcher } from "./LanguageSwitcher";
+</file>
+
+<file path="src/components/layout/NotificationDrawer.browser.test.tsx">
+import { page, userEvent } from "@vitest/browser/context";
+import { NextIntlClientProvider } from "next-intl";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { render } from "vitest-browser-react";
+import enMessages from "../../../messages/en.json";
+import jaMessages from "../../../messages/ja.json";
+import { NotificationDrawer } from "./NotificationDrawer";
+</file>
+
+<file path="src/components/layout/NotificationIcon.browser.test.tsx">
+import { page, userEvent } from "@vitest/browser/context";
+import { NextIntlClientProvider } from "next-intl";
+import { describe, expect, it, vi } from "vitest";
+import { render } from "vitest-browser-react";
+import jaMessages from "../../../messages/ja.json";
+import { NotificationIcon } from "./NotificationIcon";
+⋮----
+onClick={() => onOpenChange(false)}
+onKeyDown=
+</file>
+
+<file path="src/components/layout/NotificationIcon.tsx">
+import { Bell } from "lucide-react";
+import type { ReactElement } from "react";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { NotificationDrawer } from "./NotificationDrawer";
+⋮----
+type NotificationIconProps = {
+  hasUnreadNotifications?: boolean;
+};
+⋮----
+export function NotificationIcon({
+  hasUnreadNotifications = false,
+}: NotificationIconProps): ReactElement
+</file>
+
 <file path="src/components/magicui/animated-grid-pattern.tsx">
 import { motion } from "motion/react";
 import {
@@ -590,6 +1054,104 @@ const updateSquarePosition = (id: number) =>
 className=
 ⋮----
 onAnimationComplete=
+</file>
+
+<file path="src/components/magicui/confetti.tsx">
+import type {
+  GlobalOptions as ConfettiGlobalOptions,
+  CreateTypes as ConfettiInstance,
+  Options as ConfettiOptions,
+} from "canvas-confetti";
+import confetti from "canvas-confetti";
+import type React from "react";
+import type { ReactNode } from "react";
+import {
+  createContext,
+  forwardRef,
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+} from "react";
+⋮----
+import { Button } from "@/components/ui/button";
+⋮----
+type Api = {
+  fire: (options?: ConfettiOptions) => void;
+};
+⋮----
+type Props = React.ComponentPropsWithRef<"canvas"> & {
+  options?: ConfettiOptions;
+  globalOptions?: ConfettiGlobalOptions;
+  manualstart?: boolean;
+  children?: ReactNode;
+};
+⋮----
+export type ConfettiRef = Api | null;
+⋮----
+interface ConfettiButtonProps extends React.ComponentProps<typeof Button> {
+  options?: ConfettiOptions &
+    ConfettiGlobalOptions & { canvas?: HTMLCanvasElement };
+  children?: React.ReactNode;
+}
+⋮----
+const ConfettiButtonComponent = ({
+  options,
+  children,
+  ...props
+}: ConfettiButtonProps) =>
+⋮----
+const handleClick = async (event: React.MouseEvent<HTMLButtonElement>) =>
+</file>
+
+<file path="src/components/magicui/hyper-text.tsx">
+import { AnimatePresence, type MotionProps, motion } from "motion/react";
+import { useEffect, useRef, useState } from "react";
+import { cn } from "@/lib/utils";
+⋮----
+type CharacterSet = string[] | readonly string[];
+⋮----
+interface HyperTextProps extends MotionProps {
+
+  children: string;
+
+  className?: string;
+
+  duration?: number;
+
+  delay?: number;
+
+  as?: React.ElementType;
+
+  startOnView?: boolean;
+
+  animateOnHover?: boolean;
+
+  characterSet?: CharacterSet;
+}
+⋮----
+const getRandomInt = (max: number): number
+⋮----
+export function HyperText({
+  children,
+  className,
+  duration = 800,
+  delay = 0,
+  as: Component = "div",
+  startOnView = false,
+  animateOnHover = true,
+  characterSet = DEFAULT_CHARACTER_SET,
+  ...props
+}: HyperTextProps)
+⋮----
+const handleAnimationTrigger = () =>
+⋮----
+// Handle animation start based on view or delay
+⋮----
+const animate = (currentTime: number) =>
+⋮----
+className=
 </file>
 
 <file path="src/components/magicui/shine-border.tsx">
@@ -630,6 +1192,35 @@ function AvatarFallback({
   className,
   ...props
 }: React.ComponentProps<typeof AvatarPrimitive.Fallback>)
+</file>
+
+<file path="src/components/ui/badge.tsx">
+import { Slot } from "@radix-ui/react-slot";
+import { cva, type VariantProps } from "class-variance-authority";
+⋮----
+import { cn } from "@/lib/utils";
+⋮----
+function Badge({
+  className,
+  variant,
+  asChild = false,
+  ...props
+}: React.ComponentProps<"span"> &
+VariantProps<typeof badgeVariants> &
+⋮----
+className=
+</file>
+
+<file path="src/components/ui/button.tsx">
+import { Slot } from "@radix-ui/react-slot";
+import { cva, type VariantProps } from "class-variance-authority";
+⋮----
+import { cn } from "@/lib/utils";
+⋮----
+className={cn(buttonVariants({ variant, size, className }))}
+      {...props}
+    />
+  );
 </file>
 
 <file path="src/components/ui/card.tsx">
@@ -782,6 +1373,13 @@ import { cn } from "@/lib/utils";
 function PopoverTrigger({
   ...props
 }: React.ComponentProps<typeof PopoverPrimitive.Trigger>)
+⋮----
+function PopoverContent({
+  className,
+  align = "center",
+  sideOffset = 4,
+  ...props
+}: React.ComponentProps<typeof PopoverPrimitive.Content>)
 </file>
 
 <file path="src/components/ui/separator.tsx">
@@ -827,8 +1425,26 @@ import { cn } from "@/lib/utils";
 className=
 </file>
 
+<file path="src/components/ui/translated-form-message.tsx">
+import { useTranslations } from "next-intl";
+import { useFormField } from "@/components/ui/form";
+import { cn } from "@/lib/utils";
+⋮----
+export function TranslatedFormMessage({
+  className,
+  ...props
+}: React.ComponentProps<"p">)
+⋮----
+className=
+</file>
+
 <file path="src/i18n/config.ts">
 export type Locale = (typeof locales)[number];
+</file>
+
+<file path="src/i18n/request.ts">
+import { getRequestConfig } from "next-intl/server";
+import { getUserLocale } from "@/services/locale";
 </file>
 
 <file path="src/lib/firebase/admin.test.ts">
@@ -857,6 +1473,22 @@ export async function withErrorHandling<T>(
 )
 ⋮----
 export function validateGameId(gameId: string | undefined)
+</file>
+
+<file path="src/lib/image-utils.test.ts">
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  createImagePreviewUrl,
+  DEFAULT_IMAGE_OPTIONS,
+  isValidFileSize,
+  isValidImageFile,
+  MAX_FILE_SIZE,
+  processImage,
+  revokeImagePreviewUrl,
+  SUPPORTED_IMAGE_TYPES,
+} from "./image-utils";
+⋮----
+// Mock document.createElement
 </file>
 
 <file path="src/lib/image-utils.ts">
@@ -937,6 +1569,23 @@ export async function getGameData(gameId: string): Promise<Game | null>
 export async function getGameBoard(gameId: string): Promise<GameBoard | null>
 ⋮----
 export async function getParticipants(gameId: string): Promise<Participant[]>
+</file>
+
+<file path="src/services/locale.test.ts">
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { defaultLocale } from "@/i18n/config";
+import { clearUserLocale, getUserLocale, setUserLocale } from "./locale";
+</file>
+
+<file path="src/services/locale.ts">
+import { cookies } from "next/headers";
+import { defaultLocale, type Locale } from "@/i18n/config";
+⋮----
+export async function getUserLocale()
+⋮----
+export async function setUserLocale(locale: Locale)
+⋮----
+export async function clearUserLocale()
 </file>
 
 <file path="src/types/common.ts">
@@ -1023,6 +1672,77 @@ export interface ApiResponse<T> {
     details?: unknown;
   };
 }
+</file>
+
+<file path="src/types/firestore.ts">
+import { Timestamp as ClientTimestamp } from "firebase/firestore";
+import { Timestamp as AdminTimestamp } from "firebase-admin/firestore";
+⋮----
+export interface TimestampInterface {
+  toDate(): Date;
+  toMillis(): number;
+  isEqual(other: TimestampInterface): boolean;
+  valueOf(): string;
+}
+⋮----
+toDate(): Date;
+toMillis(): number;
+isEqual(other: TimestampInterface): boolean;
+valueOf(): string;
+⋮----
+export function isClientTimestamp(
+  timestamp: unknown,
+): timestamp is ClientTimestamp
+⋮----
+export function isAdminTimestamp(
+  timestamp: unknown,
+): timestamp is AdminTimestamp
+⋮----
+export function isTimestamp(
+  timestamp: unknown,
+): timestamp is TimestampInterface
+⋮----
+export function timestampToDate(
+  timestamp: TimestampInterface | null | undefined,
+): Date | null
+⋮----
+export function dateToClientTimestamp(
+  date: Date | null | undefined,
+): ClientTimestamp | null
+⋮----
+export function dateToAdminTimestamp(
+  date: Date | null | undefined,
+): AdminTimestamp | null
+⋮----
+export function dateToTimestamp(
+  date: Date | null | undefined,
+): TimestampInterface | null
+⋮----
+export function nonNullDateToTimestamp(date: Date): TimestampInterface
+⋮----
+export function timestampToISOString(
+  timestamp: TimestampInterface | null | undefined,
+): string | null
+⋮----
+export function dateToISOString(date: Date | null | undefined): string | null
+⋮----
+export interface BaseDocument {
+  createdAt: TimestampInterface;
+  updatedAt?: TimestampInterface | null;
+}
+⋮----
+export interface BaseModel {
+  createdAt: Date;
+  updatedAt?: Date | null;
+}
+⋮----
+export function convertTimestampsToDate<T extends Record<string, unknown>>(
+  data: T,
+): T
+</file>
+
+<file path="src/types/index.ts">
+
 </file>
 
 <file path="src/types/user.ts">
@@ -1300,6 +2020,18 @@ EXPOSE 8080
 CMD ["node", "server.js"]
 </file>
 
+<file path="middleware.ts">
+import type { NextRequest } from "next/server";
+import { NextResponse } from "next/server";
+⋮----
+export function middleware(request: NextRequest)
+</file>
+
+<file path="next.config.ts">
+import type { NextConfig } from "next";
+import createNextIntlPlugin from "next-intl/plugin";
+</file>
+
 <file path="playwright.config.ts">
 import { defineConfig, devices } from "@playwright/test";
 </file>
@@ -1443,1366 +2175,6 @@ async function clearUserGameData(): Promise<number>
 async function main()
 </file>
 
-<file path="src/app/api/auth/login/route.test.ts">
-import bcrypt from "bcrypt";
-import type { NextResponse } from "next/server";
-import { ulid } from "ulid";
-import {
-  afterAll,
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from "vitest";
-import { adminAuth, adminFirestore } from "@/lib/firebase/admin";
-import {
-  cleanupTestUsers,
-  createApiRequest,
-  generateTestUsername,
-} from "@/test/helpers/api-test-helpers";
-import { userToFirestoreForTest } from "@/test/helpers/firebase-test-helpers";
-import type { ApiResponse } from "@/types/common";
-⋮----
-import type { User } from "@/types/schema";
-⋮----
-import { POST } from "./route";
-</file>
-
-<file path="src/app/api/auth/logout/route.test.ts">
-import bcrypt from "bcrypt";
-import type { NextResponse } from "next/server";
-import { ulid } from "ulid";
-import {
-  afterAll,
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from "vitest";
-import { adminAuth, adminFirestore } from "@/lib/firebase/admin";
-import {
-  cleanupTestUsers,
-  createApiRequest,
-  generateTestUsername,
-} from "@/test/helpers/api-test-helpers";
-import { userToFirestoreForTest } from "@/test/helpers/firebase-test-helpers";
-import type { ApiResponse } from "@/types/common";
-⋮----
-import type { User } from "@/types/schema";
-⋮----
-import { POST } from "./route";
-</file>
-
-<file path="src/app/api/auth/me/route.test.ts">
-import bcrypt from "bcrypt";
-import type { NextResponse } from "next/server";
-import { ulid } from "ulid";
-import {
-  afterAll,
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from "vitest";
-import { adminAuth, adminFirestore } from "@/lib/firebase/admin";
-import {
-  cleanupTestUsers,
-  createApiRequest,
-  generateTestUsername,
-} from "@/test/helpers/api-test-helpers";
-import { userToFirestoreForTest } from "@/test/helpers/firebase-test-helpers";
-import type { ApiResponse } from "@/types/common";
-⋮----
-import type { User } from "@/types/schema";
-⋮----
-import { GET } from "./route";
-</file>
-
-<file path="src/app/api/auth/register/route.test.ts">
-import type { NextResponse } from "next/server";
-import {
-  afterAll,
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from "vitest";
-import { adminAuth, adminFirestore } from "@/lib/firebase/admin";
-import {
-  cleanupTestUsers,
-  createApiRequest,
-  generateTestUsername,
-} from "@/test/helpers/api-test-helpers";
-import { userToFirestoreForTest } from "@/test/helpers/firebase-test-helpers";
-import type { ApiResponse } from "@/types/common";
-import type { User } from "@/types/schema";
-⋮----
-import { POST } from "./route";
-</file>
-
-<file path="src/app/api/auth/update/route.test.ts">
-import bcrypt from "bcrypt";
-import type { NextResponse } from "next/server";
-import { ulid } from "ulid";
-import {
-  afterAll,
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from "vitest";
-import { adminAuth, adminFirestore } from "@/lib/firebase/admin";
-import {
-  cleanupTestUsers,
-  createApiRequest,
-  generateTestUsername,
-} from "@/test/helpers/api-test-helpers";
-import { userToFirestoreForTest } from "@/test/helpers/firebase-test-helpers";
-import type { ApiResponse } from "@/types/common";
-⋮----
-import type { User } from "@/types/schema";
-⋮----
-import { PUT } from "./route";
-</file>
-
-<file path="src/app/api/auth/update/route.ts">
-import bcrypt from "bcrypt";
-import { type NextRequest, NextResponse } from "next/server";
-import { z } from "zod";
-⋮----
-import { AdminUserService } from "@/lib/firebase/admin-collections";
-import type { ApiResponse } from "@/types/common";
-import { type User, userCreationSchema, userSchema } from "@/types/schema";
-⋮----
-export async function PUT(
-  request: NextRequest,
-): Promise<NextResponse<ApiResponse<
-</file>
-
-<file path="src/app/api/game/[gameId]/board/route.ts">
-import { NextResponse } from "next/server";
-import { AdminGameBoardService } from "@/lib/firebase/admin-collections";
-import type { ApiResponse } from "@/types/common";
-import type { GameBoard } from "@/types/schema";
-⋮----
-export async function GET(
-  _request: Request,
-  { params }: { params: Promise<{ gameId: string }> },
-): Promise<NextResponse<ApiResponse<GameBoard>>>
-</file>
-
-<file path="src/app/api/game/[gameId]/participants/route.ts">
-import { NextResponse } from "next/server";
-import { AdminGameParticipationService } from "@/lib/firebase/admin-collections";
-import type { ApiResponse } from "@/types/common";
-⋮----
-export async function GET(
-  _request: Request,
-  { params }: { params: Promise<{ gameId: string }> },
-): Promise<
-  NextResponse<
-    ApiResponse<
-      Array<{
-        id: string;
-        username: string;
-        completedLines: number;
-        submissionCount: number;
-      }>
-    >
-  >
-> {
-  try {
-    const { gameId } = await params;
-
-if (!gameId)
-</file>
-
-<file path="src/app/api/game/public/route.test.ts">
-import { NextRequest } from "next/server";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { MAX_PARTICIPANTS_PER_GAME } from "@/lib/constants";
-import type { Game } from "@/types/schema";
-import { GET } from "./route";
-⋮----
-type MockGame = Pick<
-  Game,
-  | "id"
-  | "title"
-  | "theme"
-  | "creatorId"
-  | "expiresAt"
-  | "isPublic"
-  | "isPhotoSharingEnabled"
-  | "requiredBingoLines"
-  | "confidenceThreshold"
-  | "maxSubmissionsPerUser"
-  | "status"
-  | "createdAt"
-> &
-  Partial<Omit<Game, "id" | "title" | "theme" | "creatorId" | "expiresAt">>;
-</file>
-
-<file path="src/app/api/health/route.ts">
-import { NextResponse } from "next/server";
-import { dateToISOString } from "@/types/firestore";
-⋮----
-export async function GET()
-</file>
-
-<file path="src/app/api/image/getUploadUrl/route.test.ts">
-import type { DecodedIdToken } from "firebase-admin/auth";
-import { getStorage } from "firebase-admin/storage";
-import type { NextRequest } from "next/server";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { adminAuth } from "@/lib/firebase/admin";
-import { POST } from "./route";
-⋮----
-const createMockRequest = (
-    body: unknown,
-    authHeader?: string,
-): NextRequest =>
-</file>
-
-<file path="src/app/api/image/upload/route.ts">
-import type { DecodedIdToken } from "firebase-admin/auth";
-import { getStorage } from "firebase-admin/storage";
-import { type NextRequest, NextResponse } from "next/server";
-import { ulid } from "ulid";
-import { adminAuth } from "@/lib/firebase/admin";
-⋮----
-export async function POST(request: NextRequest)
-</file>
-
-<file path="src/app/debug/image-upload/page.tsx">
-import { useState } from "react";
-import { ImageUpload } from "@/components/game/ImageUpload";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import type { ImageSubmissionResult, ProcessedImage } from "@/types/schema";
-⋮----
-export default function ImageUploadDebugPage()
-⋮----
-const handleUploadStart = () =>
-⋮----
-const handleUploadComplete = (
-    success: boolean,
-    result?: ImageSubmissionResult,
-    error?: string,
-) =>
-⋮----
-const handleImageProcessed = (processedImage: ProcessedImage) =>
-</file>
-
-<file path="src/app/game/[gameId]/hooks/useImageSubmission.ts">
-import { useCallback, useEffect, useRef, useState } from "react";
-import type { ConfettiRef } from "@/components/magicui/confetti";
-import type { ImageSubmissionResult } from "@/types/schema";
-⋮----
-type UploadCompleteHandler = (
-  success: boolean,
-  result?: ImageSubmissionResult,
-  error?: string,
-) => void;
-⋮----
-interface UseImageSubmissionProps {
-  refreshParticipants: () => Promise<void>;
-  refreshSubmissions: () => Promise<void>;
-  setIsUploading: (isUploading: boolean) => void;
-  confettiRef?: React.RefObject<ConfettiRef>;
-}
-⋮----
-export function useImageSubmission({
-  refreshParticipants,
-  refreshSubmissions,
-  setIsUploading,
-  confettiRef,
-}: UseImageSubmissionProps)
-⋮----
-const randomInRange = (min: number, max: number)
-</file>
-
-<file path="src/app/game/join/page.browser.test.tsx">
-import { faker } from "@faker-js/faker";
-import { page, userEvent } from "@vitest/browser/context";
-import { NextIntlClientProvider } from "next-intl";
-import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { render } from "vitest-browser-react";
-import { mockAuthGuard } from "@/test/helpers/auth-test-helpers";
-import enMessages from "../../../../messages/en.json";
-import jaMessages from "../../../../messages/ja.json";
-⋮----
-import JoinGamePage from "./page";
-</file>
-
-<file path="src/app/terms/content.tsx">
-
-</file>
-
-<file path="src/app/terms/page.browser.test.tsx">
-import { page } from "@vitest/browser/context";
-import { beforeEach, describe, expect, it } from "vitest";
-import { render } from "vitest-browser-react";
-import { TermsPageContent } from "./content";
-</file>
-
-<file path="src/app/loading.stories.tsx">
-import type { Meta, StoryObj } from "@storybook/nextjs";
-import Loading from "./loading";
-⋮----
-type Story = StoryObj<typeof meta>;
-</file>
-
-<file path="src/components/analytics/CookieConsentBanner.stories.tsx">
-import type { Meta, StoryObj } from "@storybook/react";
-import { CookieConsentBanner } from "./CookieConsentBanner";
-⋮----
-type Story = StoryObj<typeof meta>;
-</file>
-
-<file path="src/components/analytics/GoogleAnalytics.test.tsx">
-import { render } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-⋮----
-import { GoogleAnalytics } from "./GoogleAnalytics";
-</file>
-
-<file path="src/components/auth/AuthGuard.tsx">
-import { useRouter } from "next/navigation";
-import { type ReactNode, useEffect } from "react";
-import Loading from "@/app/loading";
-import { useAuth } from "@/contexts/AuthContext";
-⋮----
-interface AuthGuardProps {
-  children: ReactNode;
-  redirectTo?: string;
-}
-⋮----
-export function AuthGuard(
-</file>
-
-<file path="src/components/auth/LoginForm.stories.tsx">
-import type { Meta, StoryObj } from "@storybook/nextjs";
-import { expect, userEvent, within } from "storybook/test";
-⋮----
-import { LoginForm } from "./LoginForm";
-⋮----
-type Story = StoryObj<typeof meta>;
-</file>
-
-<file path="src/components/auth/RegisterForm.stories.tsx">
-import type { Meta, StoryObj } from "@storybook/nextjs";
-import { expect, userEvent, within } from "storybook/test";
-⋮----
-import { RegisterForm } from "./RegisterForm";
-⋮----
-type Story = StoryObj<typeof meta>;
-</file>
-
-<file path="src/components/auth/RegisterForm.tsx">
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useTranslations } from "next-intl";
-import { useState } from "react";
-import { useForm } from "react-hook-form";
-import { z } from "zod";
-⋮----
-import { Button } from "@/components/ui/button";
-import {
-  Form,
-  FormControl,
-  FormDescription,
-  FormField,
-  FormItem,
-  FormLabel,
-} from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import { TranslatedFormMessage } from "@/components/ui/translated-form-message";
-import { useAuth } from "@/contexts/AuthContext";
-import type { UserCreationData } from "@/types/schema";
-import { userCreationSchema } from "@/types/schema";
-⋮----
-type ExtendedUserCreationData = UserCreationData &
-  z.infer<typeof confirmPasswordSchema>;
-⋮----
-interface RegisterFormProps {
-  onSuccess?: () => void;
-  onError?: (error: Error) => void;
-}
-⋮----
-async function onSubmit(values: ExtendedUserCreationData)
-⋮----
-<form onSubmit=
-</file>
-
-<file path="src/components/game/BingoBoard.tsx">
-import { BOARD_SIZE, CENTER_CELL_INDEX, TOTAL_CELLS } from "@/lib/constants";
-import { cn } from "@/lib/utils";
-import type { Cell } from "@/types/schema";
-import { BingoCell, type BingoCellState } from "./BingoCell";
-⋮----
-export interface BingoBoardProps {
-
-
-
-  cells: Cell[];
-
-
-
-  cellStates?: Record<string, BingoCellState>;
-
-
-
-
-  completedLines?: number[][];
-
-
-
-  className?: string;
-
-
-
-  onCellClick?: (cellId: string) => void;
-}
-⋮----
-export function BingoBoard({
-  cells,
-  cellStates = {},
-  completedLines = [],
-  className,
-  onCellClick,
-}: BingoBoardProps)
-⋮----
-<div className=
-⋮----
-// Sort cells by position
-⋮----
-// Create a flat array of all cell indices that are part of completed lines
-⋮----
-// Check if a cell is part of a completed line
-⋮----
-// Get the state for a cell
-⋮----
-// Center cell is always FREE
-⋮----
-isPartOfCompletedLine=
-</file>
-
-<file path="src/components/game/BingoCell.tsx">
-import { cn } from "@/lib/utils";
-import type { Cell } from "@/types/schema";
-⋮----
-export type BingoCellState = "CLOSE" | "OPEN" | "FREE";
-⋮----
-export interface BingoCellProps {
-
-
-
-  cell: Cell;
-
-
-
-  state?: BingoCellState;
-
-
-
-  className?: string;
-
-
-
-  onClick?: () => void;
-
-
-
-  isPartOfCompletedLine?: boolean;
-}
-</file>
-
-<file path="src/components/game/GameInfoCard.browser.test.tsx">
-import { page, userEvent } from "@vitest/browser/context";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render } from "vitest-browser-react";
-import type { GameInfo } from "@/types/schema";
-import { GameInfoCard } from "./GameInfoCard";
-</file>
-
-<file path="src/components/game/GameInfoCard.stories.tsx">
-import type { Meta, StoryObj } from "@storybook/react";
-import { fn } from "storybook/test";
-import type { GameInfo } from "@/types/schema";
-import { GameInfoCard } from "./GameInfoCard";
-⋮----
-type Story = StoryObj<typeof meta>;
-</file>
-
-<file path="src/components/game/ImageUpload.stories.tsx">
-import type { Meta, StoryObj } from "@storybook/nextjs";
-import { fn } from "storybook/test";
-import { ImageUpload } from "./ImageUpload";
-⋮----
-type Story = StoryObj<typeof meta>;
-</file>
-
-<file path="src/components/game/QRCodeCard.stories.tsx">
-import type { Meta, StoryObj } from "@storybook/nextjs";
-import { QRCodeCard } from "./QRCodeCard";
-⋮----
-type Story = StoryObj<typeof meta>;
-</file>
-
-<file path="src/components/game/QRCodeCard.tsx">
-import { QRCodeSVG } from "qrcode.react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-⋮----
-export interface QRCodeCardProps {
-  gameId: string;
-  url: string;
-  size?: number;
-}
-⋮----
-export function QRCodeCard(
-</file>
-
-<file path="src/components/game/SubjectItem.stories.tsx">
-import { fakerJA as faker } from "@faker-js/faker";
-import type { Meta, StoryObj } from "@storybook/nextjs";
-import { useState } from "react";
-import { SubjectItem } from "./SubjectItem";
-⋮----
-type Story = StoryObj<typeof meta>;
-⋮----
-const renderWithState = (args: React.ComponentProps<typeof SubjectItem>) =>
-⋮----
-onDelete=
-⋮----
-// Different indices
-⋮----
-index: 23, // Last index in a 5x5 bingo board (excluding center)
-⋮----
-// With custom styling
-</file>
-
-<file path="src/components/game/SubjectItem.tsx">
-import { GripVertical, X } from "lucide-react";
-import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { cn } from "@/lib/utils";
-⋮----
-export interface SubjectItemProps {
-
-
-
-  subject: string;
-
-
-
-  isAdopted: boolean;
-
-
-
-  index: number;
-
-
-
-  className?: string;
-
-
-
-  onSubjectChange: (value: string, index: number) => void;
-
-
-
-  onDelete: (index: number) => void;
-
-
-
-  isDragging?: boolean;
-
-
-
-  dragHandleProps?: Record<string, unknown>;
-
-
-
-  error?: string;
-}
-⋮----
-const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) =>
-⋮----
-const handleInputBlur = () =>
-⋮----
-className=
-</file>
-
-<file path="src/components/game/SubjectList.stories.tsx">
-import { faker } from "@faker-js/faker";
-import type { Meta, StoryObj } from "@storybook/nextjs";
-import { useState } from "react";
-import { type Subject, SubjectList } from "./SubjectList";
-⋮----
-type Story = StoryObj<typeof meta>;
-⋮----
-const generateSampleSubjects = (
-  count: number,
-  withErrors = false,
-): Subject[] =>
-⋮----
-const renderWithState = (args: React.ComponentProps<typeof SubjectList>) =>
-⋮----
-onSubjectsChange=
-</file>
-
-<file path="src/components/game/SubjectList.tsx">
-import {
-  closestCenter,
-  type DragEndEvent,
-  KeyboardSensor,
-  PointerSensor,
-  useSensor,
-  useSensors,
-} from "@dnd-kit/core";
-import {
-  arrayMove,
-  SortableContext,
-  sortableKeyboardCoordinates,
-  useSortable,
-  verticalListSortingStrategy,
-} from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
-import { Plus } from "lucide-react";
-import dynamic from "next/dynamic";
-import { useTranslations } from "next-intl";
-import { useId } from "react";
-import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
-import { SubjectItem } from "./SubjectItem";
-⋮----
-export interface Subject {
-  id: string;
-  text: string;
-  error?: string;
-}
-⋮----
-export interface SubjectListProps {
-
-
-
-  subjects: Subject[];
-
-
-
-  maxAdopted?: number;
-
-
-
-  className?: string;
-
-
-
-  onSubjectsChange: (subjects: Subject[]) => void;
-}
-⋮----
-const handleSubjectChange = (value: string, index: number) =>
-⋮----
-const handleDelete = (index: number) =>
-⋮----
-const handleAddSubject = () =>
-⋮----
-// Get translations
-⋮----
-// Handle drag end event
-const handleDragEnd = (event: DragEndEvent) =>
-⋮----
-// Dynamic import DndContextWrapper with SSR disabled
-⋮----
-<div className=
-</file>
-
-<file path="src/components/home/StepCard.stories.tsx">
-import type { Meta, StoryObj } from "@storybook/react";
-import { StepCard } from "./StepCard";
-⋮----
-type Story = StoryObj<typeof meta>;
-</file>
-
-<file path="src/components/home/StepCard.tsx">
-import Image from "next/image";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-⋮----
-export interface StepCardProps {
-
-
-
-  title: string;
-
-
-
-  description: string;
-
-
-
-  imageSrc: string;
-
-
-
-  imageAlt: string;
-}
-⋮----
-export function StepCard({
-  title,
-  description,
-  imageSrc,
-  imageAlt,
-}: StepCardProps)
-</file>
-
-<file path="src/components/layout/Footer.browser.test.tsx">
-import { page } from "@vitest/browser/context";
-import { NextIntlClientProvider } from "next-intl";
-import type React from "react";
-import { describe, expect, it, vi } from "vitest";
-import { render } from "vitest-browser-react";
-import enMessages from "../../../messages/en.json";
-import jaMessages from "../../../messages/ja.json";
-import { Footer } from "./Footer";
-</file>
-
-<file path="src/components/layout/Footer.stories.tsx">
-import type { Meta, StoryObj } from "@storybook/nextjs";
-import { Footer } from "./Footer";
-⋮----
-type Story = StoryObj<typeof Footer>;
-</file>
-
-<file path="src/components/layout/Header.browser.test.tsx">
-import { page } from "@vitest/browser/context";
-import { NextIntlClientProvider } from "next-intl";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render } from "vitest-browser-react";
-import enMessages from "../../../messages/en.json";
-import jaMessages from "../../../messages/ja.json";
-import { Header } from "./Header";
-</file>
-
-<file path="src/components/layout/LanguageSwitcher.browser.test.tsx">
-import { page, userEvent } from "@vitest/browser/context";
-import { NextIntlClientProvider } from "next-intl";
-import { describe, expect, it, vi } from "vitest";
-import { render } from "vitest-browser-react";
-import enMessages from "../../../messages/en.json";
-import jaMessages from "../../../messages/ja.json";
-import { LanguageSwitcher } from "./LanguageSwitcher";
-</file>
-
-<file path="src/components/layout/LanguageSwitcher.stories.tsx">
-import type { Meta, StoryObj } from "@storybook/nextjs";
-import { LanguageSwitcher } from "./LanguageSwitcher";
-⋮----
-type Story = StoryObj<typeof LanguageSwitcher>;
-</file>
-
-<file path="src/components/layout/NotificationDrawer.browser.test.tsx">
-import { page, userEvent } from "@vitest/browser/context";
-import { NextIntlClientProvider } from "next-intl";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render } from "vitest-browser-react";
-import enMessages from "../../../messages/en.json";
-import jaMessages from "../../../messages/ja.json";
-import { NotificationDrawer } from "./NotificationDrawer";
-</file>
-
-<file path="src/components/layout/NotificationIcon.browser.test.tsx">
-import { page, userEvent } from "@vitest/browser/context";
-import { NextIntlClientProvider } from "next-intl";
-import { describe, expect, it, vi } from "vitest";
-import { render } from "vitest-browser-react";
-import jaMessages from "../../../messages/ja.json";
-import { NotificationIcon } from "./NotificationIcon";
-⋮----
-onClick={() => onOpenChange(false)}
-onKeyDown=
-</file>
-
-<file path="src/components/layout/NotificationIcon.stories.tsx">
-import type { Meta, StoryObj } from "@storybook/nextjs";
-import { NotificationIcon } from "./NotificationIcon";
-⋮----
-type Story = StoryObj<typeof meta>;
-</file>
-
-<file path="src/components/layout/NotificationIcon.tsx">
-import { Bell } from "lucide-react";
-import type { ReactElement } from "react";
-import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { NotificationDrawer } from "./NotificationDrawer";
-⋮----
-type NotificationIconProps = {
-  hasUnreadNotifications?: boolean;
-};
-⋮----
-export function NotificationIcon({
-  hasUnreadNotifications = false,
-}: NotificationIconProps): ReactElement
-</file>
-
-<file path="src/components/layout/UserMenu.browser.test.tsx">
-import { faker } from "@faker-js/faker";
-import { page, userEvent } from "@vitest/browser/context";
-import { NextIntlClientProvider } from "next-intl";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { render } from "vitest-browser-react";
-import enMessages from "../../../messages/en.json";
-import jaMessages from "../../../messages/ja.json";
-⋮----
-import { UserMenu } from "./UserMenu";
-</file>
-
-<file path="src/components/magicui/AnimatedGridPattern.stories.tsx">
-import type { Meta, StoryObj } from "@storybook/nextjs";
-import { AnimatedGridPattern } from "./animated-grid-pattern";
-⋮----
-type Story = StoryObj<typeof AnimatedGridPattern>;
-</file>
-
-<file path="src/components/magicui/confetti.tsx">
-import type {
-  GlobalOptions as ConfettiGlobalOptions,
-  CreateTypes as ConfettiInstance,
-  Options as ConfettiOptions,
-} from "canvas-confetti";
-import confetti from "canvas-confetti";
-import type React from "react";
-import type { ReactNode } from "react";
-import {
-  createContext,
-  forwardRef,
-  useCallback,
-  useEffect,
-  useImperativeHandle,
-  useMemo,
-  useRef,
-} from "react";
-⋮----
-import { Button } from "@/components/ui/button";
-⋮----
-type Api = {
-  fire: (options?: ConfettiOptions) => void;
-};
-⋮----
-type Props = React.ComponentPropsWithRef<"canvas"> & {
-  options?: ConfettiOptions;
-  globalOptions?: ConfettiGlobalOptions;
-  manualstart?: boolean;
-  children?: ReactNode;
-};
-⋮----
-export type ConfettiRef = Api | null;
-⋮----
-interface ConfettiButtonProps extends React.ComponentProps<typeof Button> {
-  options?: ConfettiOptions &
-    ConfettiGlobalOptions & { canvas?: HTMLCanvasElement };
-  children?: React.ReactNode;
-}
-⋮----
-const ConfettiButtonComponent = ({
-  options,
-  children,
-  ...props
-}: ConfettiButtonProps) =>
-⋮----
-const handleClick = async (event: React.MouseEvent<HTMLButtonElement>) =>
-</file>
-
-<file path="src/components/magicui/hyper-text.stories.tsx">
-import type { Meta, StoryObj } from "@storybook/nextjs";
-import { HyperText } from "./hyper-text";
-⋮----
-type Story = StoryObj<typeof meta>;
-</file>
-
-<file path="src/components/magicui/hyper-text.tsx">
-import { AnimatePresence, type MotionProps, motion } from "motion/react";
-import { useEffect, useRef, useState } from "react";
-import { cn } from "@/lib/utils";
-⋮----
-type CharacterSet = string[] | readonly string[];
-⋮----
-interface HyperTextProps extends MotionProps {
-
-  children: string;
-
-  className?: string;
-
-  duration?: number;
-
-  delay?: number;
-
-  as?: React.ElementType;
-
-  startOnView?: boolean;
-
-  animateOnHover?: boolean;
-
-  characterSet?: CharacterSet;
-}
-⋮----
-const getRandomInt = (max: number): number
-⋮----
-export function HyperText({
-  children,
-  className,
-  duration = 800,
-  delay = 0,
-  as: Component = "div",
-  startOnView = false,
-  animateOnHover = true,
-  characterSet = DEFAULT_CHARACTER_SET,
-  ...props
-}: HyperTextProps)
-⋮----
-const handleAnimationTrigger = () =>
-⋮----
-// Handle animation start based on view or delay
-⋮----
-const animate = (currentTime: number) =>
-⋮----
-className=
-</file>
-
-<file path="src/components/magicui/ShineBorder.stories.tsx">
-import type { Meta, StoryObj } from "@storybook/nextjs";
-import { ShineBorder } from "./shine-border";
-⋮----
-type Story = StoryObj<typeof meta>;
-</file>
-
-<file path="src/components/ui/accordion.tsx">
-import { ChevronDown } from "lucide-react";
-⋮----
-import { cn } from "@/lib/utils";
-</file>
-
-<file path="src/components/ui/badge.tsx">
-import { Slot } from "@radix-ui/react-slot";
-import { cva, type VariantProps } from "class-variance-authority";
-⋮----
-import { cn } from "@/lib/utils";
-⋮----
-function Badge({
-  className,
-  variant,
-  asChild = false,
-  ...props
-}: React.ComponentProps<"span"> &
-VariantProps<typeof badgeVariants> &
-⋮----
-className=
-</file>
-
-<file path="src/components/ui/button.tsx">
-import { Slot } from "@radix-ui/react-slot";
-import { cva, type VariantProps } from "class-variance-authority";
-⋮----
-import { cn } from "@/lib/utils";
-⋮----
-className={cn(buttonVariants({ variant, size, className }))}
-      {...props}
-    />
-  );
-</file>
-
-<file path="src/components/ui/Calendar.stories.tsx">
-import type { Meta, StoryObj } from "@storybook/nextjs";
-import { Calendar } from "./calendar";
-⋮----
-type Story = StoryObj<typeof meta>;
-⋮----
-render: () => <Calendar disabled=
-</file>
-
-<file path="src/components/ui/calendar.tsx">
-import {
-  ChevronDownIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
-} from "lucide-react";
-⋮----
-import {
-  type DayButton,
-  DayPicker,
-  getDefaultClassNames,
-} from "react-day-picker";
-⋮----
-import { Button, buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
-⋮----
-function CalendarRoot({
-  className,
-  rootRef,
-  ...props
-}: {
-  className?: string;
-  rootRef?: React.Ref<HTMLDivElement>;
-  children?: React.ReactNode;
-})
-⋮----
-function CalendarChevron({
-  className,
-  orientation,
-  ...props
-}: {
-  className?: string;
-  orientation?: "left" | "right" | "up" | "down";
-})
-⋮----
-function CalendarWeekNumber({
-  children,
-  ...props
-}: {
-  children?: React.ReactNode;
-})
-⋮----
-className=
-</file>
-
-<file path="src/components/ui/Card.stories.tsx">
-import type { Meta, StoryObj } from "@storybook/nextjs";
-import { Button } from "./button";
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "./card";
-⋮----
-type Story = StoryObj<typeof Card>;
-</file>
-
-<file path="src/components/ui/translated-form-message.tsx">
-import { useTranslations } from "next-intl";
-import { useFormField } from "@/components/ui/form";
-import { cn } from "@/lib/utils";
-⋮----
-export function TranslatedFormMessage({
-  className,
-  ...props
-}: React.ComponentProps<"p">)
-⋮----
-className=
-</file>
-
-<file path="src/contexts/AuthContext.tsx">
-import { signInWithCustomToken } from "firebase/auth";
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
-⋮----
-import { auth } from "@/lib/firebase/client";
-import type { User } from "@/types/schema";
-⋮----
-export interface AuthContextType {
-  user: User | null;
-  loading: boolean;
-  error: Error | null;
-  login: (username: string, password: string) => Promise<void>;
-  register: (
-    username: string,
-    password: string,
-    isTestUser?: boolean,
-  ) => Promise<void>;
-  logout: () => Promise<void>;
-  updateUser: (userData: Partial<User>) => Promise<void>;
-  refreshUser: () => Promise<void>;
-}
-⋮----
-export function useAuth()
-⋮----
-export function AuthProvider(
-</file>
-
-<file path="src/hooks/useAuthenticatedFetch.ts">
-import { useCallback } from "react";
-import { auth } from "@/lib/firebase/client";
-⋮----
-interface FetchOptions extends Omit<RequestInit, "headers"> {
-  headers?: Record<string, string>;
-}
-⋮----
-interface UseAuthenticatedFetchReturn {
-  getAuthToken: () => Promise<string | null>;
-  authenticatedFetch: (
-    url: string,
-    options?: FetchOptions,
-  ) => Promise<Response>;
-}
-⋮----
-export function useAuthenticatedFetch(): UseAuthenticatedFetchReturn
-</file>
-
-<file path="src/hooks/useGameParticipation.ts">
-import { useCallback, useEffect, useState } from "react";
-import type { User } from "@/types/schema";
-import { useAuthenticatedFetch } from "./useAuthenticatedFetch";
-⋮----
-interface UseGameParticipationReturn {
-
-
-
-
-
-
-  isParticipating: boolean | null;
-
-
-
-  isLoading: boolean;
-
-
-
-  error: Error | null;
-
-
-
-  refresh: () => Promise<void>;
-}
-⋮----
-export function useGameParticipation(
-  gameId: string,
-  user: User | null,
-): UseGameParticipationReturn
-</file>
-
-<file path="src/i18n/request.ts">
-import { getRequestConfig } from "next-intl/server";
-import { getUserLocale } from "@/services/locale";
-</file>
-
-<file path="src/lib/bingo-logic.ts">
-import { BOARD_SIZE } from "@/lib/constants";
-import { LineType } from "@/types/common";
-import type { CompletedLine, PlayerBoard } from "@/types/schema";
-⋮----
-export function detectCompletedLines(
-  playerBoard: PlayerBoard,
-): CompletedLine[]
-</file>
-
-<file path="src/lib/image-utils.test.ts">
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  createImagePreviewUrl,
-  DEFAULT_IMAGE_OPTIONS,
-  isValidFileSize,
-  isValidImageFile,
-  MAX_FILE_SIZE,
-  processImage,
-  revokeImagePreviewUrl,
-  SUPPORTED_IMAGE_TYPES,
-} from "./image-utils";
-⋮----
-// Mock document.createElement
-</file>
-
-<file path="src/services/locale.test.ts">
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { defaultLocale } from "@/i18n/config";
-import { clearUserLocale, getUserLocale, setUserLocale } from "./locale";
-</file>
-
-<file path="src/services/locale.ts">
-import { cookies } from "next/headers";
-import { defaultLocale, type Locale } from "@/i18n/config";
-⋮----
-export async function getUserLocale()
-⋮----
-export async function setUserLocale(locale: Locale)
-⋮----
-export async function clearUserLocale()
-</file>
-
-<file path="src/types/errors.test.ts">
-import { describe, expect, it } from "vitest";
-import {
-  GeminiAnalysisError,
-  ImageRejectedError,
-  ImageUploadError,
-} from "./errors";
-</file>
-
-<file path="src/types/errors.ts">
-export class ImageUploadError extends Error
-⋮----
-constructor(
-    message: string,
-    public readonly phase:
-      | "url_generation"
-      | "storage_upload"
-      | "submission_creation",
-)
-⋮----
-export class GeminiAnalysisError extends Error
-⋮----
-constructor(
-    message: string,
-    public readonly errorType: "api_error" | "timeout" | "rate_limit",
-)
-⋮----
-export class ImageRejectedError extends Error
-⋮----
-constructor(
-    message: string,
-    public readonly reason: string,
-)
-</file>
-
-<file path="src/types/firestore.ts">
-import { Timestamp as ClientTimestamp } from "firebase/firestore";
-import { Timestamp as AdminTimestamp } from "firebase-admin/firestore";
-⋮----
-export interface TimestampInterface {
-  toDate(): Date;
-  toMillis(): number;
-  isEqual(other: TimestampInterface): boolean;
-  valueOf(): string;
-}
-⋮----
-toDate(): Date;
-toMillis(): number;
-isEqual(other: TimestampInterface): boolean;
-valueOf(): string;
-⋮----
-export function isClientTimestamp(
-  timestamp: unknown,
-): timestamp is ClientTimestamp
-⋮----
-export function isAdminTimestamp(
-  timestamp: unknown,
-): timestamp is AdminTimestamp
-⋮----
-export function isTimestamp(
-  timestamp: unknown,
-): timestamp is TimestampInterface
-⋮----
-export function timestampToDate(
-  timestamp: TimestampInterface | null | undefined,
-): Date | null
-⋮----
-export function dateToClientTimestamp(
-  date: Date | null | undefined,
-): ClientTimestamp | null
-⋮----
-export function dateToAdminTimestamp(
-  date: Date | null | undefined,
-): AdminTimestamp | null
-⋮----
-export function dateToTimestamp(
-  date: Date | null | undefined,
-): TimestampInterface | null
-⋮----
-export function nonNullDateToTimestamp(date: Date): TimestampInterface
-⋮----
-export function timestampToISOString(
-  timestamp: TimestampInterface | null | undefined,
-): string | null
-⋮----
-export function dateToISOString(date: Date | null | undefined): string | null
-⋮----
-export interface BaseDocument {
-  createdAt: TimestampInterface;
-  updatedAt?: TimestampInterface | null;
-}
-⋮----
-export interface BaseModel {
-  createdAt: Date;
-  updatedAt?: Date | null;
-}
-⋮----
-export function convertTimestampsToDate<T extends Record<string, unknown>>(
-  data: T,
-): T
-</file>
-
-<file path="src/types/index.ts">
-
-</file>
-
-<file path=".mcp.json">
-{
-  "mcpServers": {
-    "playwright": {
-      "command": "npx",
-      "args": ["@playwright/mcp@latest"]
-    },
-    "serena": {
-      "type": "stdio",
-      "command": "uvx",
-      "args": [
-        "--from",
-        "git+https://github.com/oraios/serena",
-        "serena",
-        "start-mcp-server",
-        "--context",
-        "ide-assistant",
-        "--project",
-        "/Users/suzuki/Workspace/github.com/shin-sforzando/pingo"
-      ],
-      "env": {}
-    },
-    "shadcn": {
-      "command": "npx",
-      "args": ["shadcn@latest", "mcp"]
-    }
-  }
-}
-</file>
-
-<file path="middleware.ts">
-import type { NextRequest } from "next/server";
-import { NextResponse } from "next/server";
-⋮----
-export function middleware(request: NextRequest)
-</file>
-
-<file path="next.config.ts">
-import type { NextConfig } from "next";
-import createNextIntlPlugin from "next-intl/plugin";
-</file>
-
-<file path="vitest.global-setup.ts">
-import type { Firestore } from "firebase-admin/firestore";
-⋮----
-export async function setup()
-⋮----
-async function deleteGameSubcollections(
-  gameId: string,
-  adminFirestore: Firestore,
-)
-⋮----
-export async function teardown()
-</file>
-
-<file path=".storybook/main.ts">
-import type { StorybookConfig } from "@storybook/nextjs";
-</file>
-
 <file path="src/app/api/auth/login/route.ts">
 import bcrypt from "bcrypt";
 import { type NextRequest, NextResponse } from "next/server";
@@ -2830,6 +2202,20 @@ import type { User } from "@/types/schema";
 import { userCreationSchema } from "@/types/schema";
 ⋮----
 export async function POST(
+  request: NextRequest,
+): Promise<NextResponse<ApiResponse<
+</file>
+
+<file path="src/app/api/auth/update/route.ts">
+import bcrypt from "bcrypt";
+import { type NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+⋮----
+import { AdminUserService } from "@/lib/firebase/admin-collections";
+import type { ApiResponse } from "@/types/common";
+import { type User, userCreationSchema, userSchema } from "@/types/schema";
+⋮----
+export async function PUT(
   request: NextRequest,
 ): Promise<NextResponse<ApiResponse<
 </file>
@@ -2978,6 +2364,31 @@ export async function PUT(
 ): Promise<NextResponse<ApiResponse<Game>>>
 </file>
 
+<file path="src/app/api/game/public/route.test.ts">
+import { NextRequest } from "next/server";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { MAX_PARTICIPANTS_PER_GAME } from "@/lib/constants";
+import type { Game } from "@/types/schema";
+import { GET } from "./route";
+⋮----
+type MockGame = Pick<
+  Game,
+  | "id"
+  | "title"
+  | "theme"
+  | "creatorId"
+  | "expiresAt"
+  | "isPublic"
+  | "isPhotoSharingEnabled"
+  | "requiredBingoLines"
+  | "confidenceThreshold"
+  | "maxSubmissionsPerUser"
+  | "status"
+  | "createdAt"
+> &
+  Partial<Omit<Game, "id" | "title" | "theme" | "creatorId" | "expiresAt">>;
+</file>
+
 <file path="src/app/api/image/getUploadUrl/route.ts">
 import type { DecodedIdToken } from "firebase-admin/auth";
 import { getStorage } from "firebase-admin/storage";
@@ -3008,13 +2419,6 @@ interface GameHeaderProps {
 }
 </file>
 
-<file path="src/app/game/[gameId]/hooks/useGameData.test.ts">
-import { renderHook, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { User } from "@/types/schema";
-import { useGameData } from "./useGameData";
-</file>
-
 <file path="src/app/game/create/page.browser.test.tsx">
 import { page, userEvent } from "@vitest/browser/context";
 import { NextIntlClientProvider } from "next-intl";
@@ -3027,37 +2431,172 @@ import jaMessages from "../../../../messages/ja.json";
 import CreateGamePage from "./page";
 </file>
 
-<file path="src/app/game/create/page.stories.tsx">
-import { fakerJA as faker } from "@faker-js/faker";
-import type { Meta, StoryObj } from "@storybook/nextjs";
-⋮----
-import { AuthContext } from "@/contexts/AuthContext";
-import CreateGamePage from "./page";
-⋮----
-import { auth } from "@/lib/firebase/client";
-⋮----
-type Story = StoryObj<typeof meta>;
+<file path="src/app/terms/content.tsx">
+
 </file>
 
-<file path="src/app/game/join/page.stories.tsx">
-import { fakerJA as faker } from "@faker-js/faker";
-import type { Meta, StoryObj } from "@storybook/nextjs";
-import { AuthContext } from "@/contexts/AuthContext";
-import JoinGamePage from "./page";
-⋮----
-import { auth } from "@/lib/firebase/client";
-⋮----
-type Story = StoryObj<typeof meta>;
-</file>
-
-<file path="src/app/terms/page.tsx">
-import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+<file path="src/app/terms/page.browser.test.tsx">
+import { page } from "@vitest/browser/context";
+import { beforeEach, describe, expect, it } from "vitest";
+import { render } from "vitest-browser-react";
 import { TermsPageContent } from "./content";
+</file>
+
+<file path="src/app/loading.stories.tsx">
+import type { Meta, StoryObj } from "@storybook/nextjs";
+import Loading from "./loading";
 ⋮----
-export async function generateMetadata(): Promise<Metadata>
+type Story = StoryObj<typeof meta>;
+</file>
+
+<file path="src/components/analytics/CookieConsentBanner.stories.tsx">
+import type { Meta, StoryObj } from "@storybook/react";
+import { CookieConsentBanner } from "./CookieConsentBanner";
 ⋮----
-export default async function TermsPage()
+type Story = StoryObj<typeof meta>;
+</file>
+
+<file path="src/components/analytics/GoogleAnalytics.test.tsx">
+import { render } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+⋮----
+import { GoogleAnalytics } from "./GoogleAnalytics";
+</file>
+
+<file path="src/components/auth/LoginForm.stories.tsx">
+import type { Meta, StoryObj } from "@storybook/nextjs";
+import { expect, userEvent, within } from "storybook/test";
+⋮----
+import { LoginForm } from "./LoginForm";
+⋮----
+type Story = StoryObj<typeof meta>;
+</file>
+
+<file path="src/components/auth/RegisterForm.stories.tsx">
+import type { Meta, StoryObj } from "@storybook/nextjs";
+import { expect, userEvent, within } from "storybook/test";
+⋮----
+import { RegisterForm } from "./RegisterForm";
+⋮----
+type Story = StoryObj<typeof meta>;
+</file>
+
+<file path="src/components/auth/RegisterForm.tsx">
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useTranslations } from "next-intl";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+⋮----
+import { Button } from "@/components/ui/button";
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { TranslatedFormMessage } from "@/components/ui/translated-form-message";
+import { useAuth } from "@/contexts/AuthContext";
+import type { UserCreationData } from "@/types/schema";
+import { userCreationSchema } from "@/types/schema";
+⋮----
+type ExtendedUserCreationData = UserCreationData &
+  z.infer<typeof confirmPasswordSchema>;
+⋮----
+interface RegisterFormProps {
+  onSuccess?: () => void;
+  onError?: (error: Error) => void;
+}
+⋮----
+async function onSubmit(values: ExtendedUserCreationData)
+⋮----
+<form onSubmit=
+</file>
+
+<file path="src/components/game/BingoBoard.tsx">
+import { BOARD_SIZE, CENTER_CELL_INDEX, TOTAL_CELLS } from "@/lib/constants";
+import { cn } from "@/lib/utils";
+import type { Cell } from "@/types/schema";
+import { BingoCell, type BingoCellState } from "./BingoCell";
+⋮----
+export interface BingoBoardProps {
+
+
+
+  cells: Cell[];
+
+
+
+  cellStates?: Record<string, BingoCellState>;
+
+
+
+
+  completedLines?: number[][];
+
+
+
+  className?: string;
+
+
+
+  onCellClick?: (cellId: string) => void;
+}
+⋮----
+export function BingoBoard({
+  cells,
+  cellStates = {},
+  completedLines = [],
+  className,
+  onCellClick,
+}: BingoBoardProps)
+⋮----
+<div className=
+⋮----
+// Sort cells by position
+⋮----
+// Create a flat array of all cell indices that are part of completed lines
+⋮----
+// Check if a cell is part of a completed line
+⋮----
+// Get the state for a cell
+⋮----
+// Center cell is always FREE
+⋮----
+isPartOfCompletedLine=
+</file>
+
+<file path="src/components/game/BingoCell.tsx">
+import { cn } from "@/lib/utils";
+import type { Cell } from "@/types/schema";
+⋮----
+export type BingoCellState = "CLOSE" | "OPEN" | "FREE";
+⋮----
+export interface BingoCellProps {
+
+
+
+  cell: Cell;
+
+
+
+  state?: BingoCellState;
+
+
+
+  className?: string;
+
+
+
+  onClick?: () => void;
+
+
+
+  isPartOfCompletedLine?: boolean;
+}
 </file>
 
 <file path="src/components/game/GameInfo.tsx">
@@ -3095,39 +2634,29 @@ const getStatusConfig = () =>
 <p className="mb-2 font-medium text-sm">
 </file>
 
-<file path="src/components/game/GameInfoCard.tsx">
-import { formatDistanceToNow } from "date-fns";
-import { enUS, ja } from "date-fns/locale";
-import { Calendar, Users } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
+<file path="src/components/game/GameInfoCard.browser.test.tsx">
+import { page, userEvent } from "@vitest/browser/context";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { render } from "vitest-browser-react";
 import type { GameInfo } from "@/types/schema";
+import { GameInfoCard } from "./GameInfoCard";
+</file>
+
+<file path="src/components/game/GameInfoCard.stories.tsx">
+import type { Meta, StoryObj } from "@storybook/react";
+import { fn } from "storybook/test";
+import type { GameInfo } from "@/types/schema";
+import { GameInfoCard } from "./GameInfoCard";
 ⋮----
-export interface GameInfoCardProps {
+type Story = StoryObj<typeof meta>;
+</file>
 
-
-
-  game: GameInfo;
-
-
-
-  onClick: (game: GameInfo) => void;
-
-
-
-  locale: string;
-
-
-
-  className?: string;
-}
+<file path="src/components/game/ImageUpload.stories.tsx">
+import type { Meta, StoryObj } from "@storybook/nextjs";
+import { fn } from "storybook/test";
+import { ImageUpload } from "./ImageUpload";
 ⋮----
-export function GameInfoCard({
-  game,
-  onClick,
-  locale,
-  className,
-}: GameInfoCardProps)
-onClick=
+type Story = StoryObj<typeof meta>;
 </file>
 
 <file path="src/components/game/ParticipantsList.stories.tsx">
@@ -3199,6 +2728,50 @@ export interface ParticipantsListProps {
 const getRoleBadge = (role?: Role) =>
 </file>
 
+<file path="src/components/game/QRCodeCard.stories.tsx">
+import type { Meta, StoryObj } from "@storybook/nextjs";
+import { QRCodeCard } from "./QRCodeCard";
+⋮----
+type Story = StoryObj<typeof meta>;
+</file>
+
+<file path="src/components/game/SubjectItem.stories.tsx">
+import { fakerJA as faker } from "@faker-js/faker";
+import type { Meta, StoryObj } from "@storybook/nextjs";
+import { useState } from "react";
+import { SubjectItem } from "./SubjectItem";
+⋮----
+type Story = StoryObj<typeof meta>;
+⋮----
+const renderWithState = (args: React.ComponentProps<typeof SubjectItem>) =>
+⋮----
+onDelete=
+⋮----
+// Different indices
+⋮----
+index: 23, // Last index in a 5x5 bingo board (excluding center)
+⋮----
+// With custom styling
+</file>
+
+<file path="src/components/game/SubjectList.stories.tsx">
+import { faker } from "@faker-js/faker";
+import type { Meta, StoryObj } from "@storybook/nextjs";
+import { useState } from "react";
+import { type Subject, SubjectList } from "./SubjectList";
+⋮----
+type Story = StoryObj<typeof meta>;
+⋮----
+const generateSampleSubjects = (
+  count: number,
+  withErrors = false,
+): Subject[] =>
+⋮----
+const renderWithState = (args: React.ComponentProps<typeof SubjectList>) =>
+⋮----
+onSubjectsChange=
+</file>
+
 <file path="src/components/game/SubmissionResult.browser.test.tsx">
 import { page } from "@vitest/browser/context";
 import { NextIntlClientProvider } from "next-intl";
@@ -3210,6 +2783,51 @@ import jaMessages from "../../../messages/ja.json";
 import { SubmissionResult } from "./SubmissionResult";
 ⋮----
 const renderWithIntl = (component: React.ReactElement, locale: "en" | "ja") =>
+</file>
+
+<file path="src/components/home/StepCard.stories.tsx">
+import type { Meta, StoryObj } from "@storybook/react";
+import { StepCard } from "./StepCard";
+⋮----
+type Story = StoryObj<typeof meta>;
+</file>
+
+<file path="src/components/home/StepCard.tsx">
+import Image from "next/image";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+⋮----
+export interface StepCardProps {
+
+
+
+  title: string;
+
+
+
+  description: string;
+
+
+
+  imageSrc: string;
+
+
+
+  imageAlt: string;
+}
+⋮----
+export function StepCard({
+  title,
+  description,
+  imageSrc,
+  imageAlt,
+}: StepCardProps)
+</file>
+
+<file path="src/components/layout/Footer.stories.tsx">
+import type { Meta, StoryObj } from "@storybook/nextjs";
+import { Footer } from "./Footer";
+⋮----
+type Story = StoryObj<typeof Footer>;
 </file>
 
 <file path="src/components/layout/Footer.tsx">
@@ -3237,6 +2855,13 @@ import { NotificationIcon } from "./NotificationIcon";
 import { UserMenu } from "./UserMenu";
 </file>
 
+<file path="src/components/layout/LanguageSwitcher.stories.tsx">
+import type { Meta, StoryObj } from "@storybook/nextjs";
+import { LanguageSwitcher } from "./LanguageSwitcher";
+⋮----
+type Story = StoryObj<typeof LanguageSwitcher>;
+</file>
+
 <file path="src/components/layout/LanguageSwitcher.tsx">
 import { Languages } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -3260,6 +2885,32 @@ const NotificationDrawerWithTrigger = () =>
 <Button onClick=
 </file>
 
+<file path="src/components/layout/NotificationIcon.stories.tsx">
+import type { Meta, StoryObj } from "@storybook/nextjs";
+import { NotificationIcon } from "./NotificationIcon";
+⋮----
+type Story = StoryObj<typeof meta>;
+</file>
+
+<file path="src/components/layout/UserMenu.browser.test.tsx">
+import { faker } from "@faker-js/faker";
+import { page, userEvent } from "@vitest/browser/context";
+import { NextIntlClientProvider } from "next-intl";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { render } from "vitest-browser-react";
+import enMessages from "../../../messages/en.json";
+import jaMessages from "../../../messages/ja.json";
+⋮----
+import { UserMenu } from "./UserMenu";
+</file>
+
+<file path="src/components/magicui/AnimatedGridPattern.stories.tsx">
+import type { Meta, StoryObj } from "@storybook/nextjs";
+import { AnimatedGridPattern } from "./animated-grid-pattern";
+⋮----
+type Story = StoryObj<typeof AnimatedGridPattern>;
+</file>
+
 <file path="src/components/magicui/Confetti.stories.tsx">
 import type { Meta, StoryObj } from "@storybook/nextjs";
 import { useRef } from "react";
@@ -3279,6 +2930,26 @@ const handleLineComplete = () =>
 const handleGameComplete = () =>
 </file>
 
+<file path="src/components/magicui/hyper-text.stories.tsx">
+import type { Meta, StoryObj } from "@storybook/nextjs";
+import { HyperText } from "./hyper-text";
+⋮----
+type Story = StoryObj<typeof meta>;
+</file>
+
+<file path="src/components/magicui/ShineBorder.stories.tsx">
+import type { Meta, StoryObj } from "@storybook/nextjs";
+import { ShineBorder } from "./shine-border";
+⋮----
+type Story = StoryObj<typeof meta>;
+</file>
+
+<file path="src/components/ui/accordion.tsx">
+import { ChevronDown } from "lucide-react";
+⋮----
+import { cn } from "@/lib/utils";
+</file>
+
 <file path="src/components/ui/Button.stories.tsx">
 import type { Meta, StoryObj } from "@storybook/nextjs";
 import {
@@ -3294,6 +2965,510 @@ import { fn } from "storybook/test";
 import { Button } from "@/components/ui/button";
 ⋮----
 type Story = StoryObj<typeof Button>;
+</file>
+
+<file path="src/components/ui/Calendar.stories.tsx">
+import type { Meta, StoryObj } from "@storybook/nextjs";
+import { Calendar } from "./calendar";
+⋮----
+type Story = StoryObj<typeof meta>;
+⋮----
+render: () => <Calendar disabled=
+</file>
+
+<file path="src/components/ui/calendar.tsx">
+import {
+  ChevronDownIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+} from "lucide-react";
+⋮----
+import {
+  type DayButton,
+  DayPicker,
+  getDefaultClassNames,
+} from "react-day-picker";
+⋮----
+import { Button, buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+⋮----
+function CalendarRoot({
+  className,
+  rootRef,
+  ...props
+}: {
+  className?: string;
+  rootRef?: React.Ref<HTMLDivElement>;
+  children?: React.ReactNode;
+})
+⋮----
+function CalendarChevron({
+  className,
+  orientation,
+  ...props
+}: {
+  className?: string;
+  orientation?: "left" | "right" | "up" | "down";
+})
+⋮----
+function CalendarWeekNumber({
+  children,
+  ...props
+}: {
+  children?: React.ReactNode;
+})
+⋮----
+className=
+</file>
+
+<file path="src/components/ui/Card.stories.tsx">
+import type { Meta, StoryObj } from "@storybook/nextjs";
+import { Button } from "./button";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "./card";
+⋮----
+type Story = StoryObj<typeof Card>;
+</file>
+
+<file path="src/components/ui/Input.stories.tsx">
+import type { Meta, StoryObj } from "@storybook/nextjs";
+import { useId } from "react";
+import { Input } from "./input";
+⋮----
+type Story = StoryObj<typeof Input>;
+</file>
+
+<file path="src/contexts/AuthContext.tsx">
+import { signInWithCustomToken } from "firebase/auth";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
+⋮----
+import { auth } from "@/lib/firebase/client";
+import type { User } from "@/types/schema";
+⋮----
+export interface AuthContextType {
+  user: User | null;
+  loading: boolean;
+  error: Error | null;
+  login: (username: string, password: string) => Promise<void>;
+  register: (
+    username: string,
+    password: string,
+    isTestUser?: boolean,
+  ) => Promise<void>;
+  logout: () => Promise<void>;
+  updateUser: (userData: Partial<User>) => Promise<void>;
+  refreshUser: () => Promise<void>;
+}
+⋮----
+export function useAuth()
+⋮----
+export function AuthProvider(
+</file>
+
+<file path="src/hooks/useAuthenticatedFetch.ts">
+import { useCallback } from "react";
+import { auth } from "@/lib/firebase/client";
+⋮----
+interface FetchOptions extends Omit<RequestInit, "headers"> {
+  headers?: Record<string, string>;
+}
+⋮----
+interface UseAuthenticatedFetchReturn {
+  getAuthToken: () => Promise<string | null>;
+  authenticatedFetch: (
+    url: string,
+    options?: FetchOptions,
+  ) => Promise<Response>;
+}
+⋮----
+export function useAuthenticatedFetch(): UseAuthenticatedFetchReturn
+</file>
+
+<file path="src/hooks/useGameParticipation.ts">
+import { useCallback, useEffect, useState } from "react";
+import type { User } from "@/types/schema";
+import { useAuthenticatedFetch } from "./useAuthenticatedFetch";
+⋮----
+interface UseGameParticipationReturn {
+
+
+
+
+
+
+  isParticipating: boolean | null;
+
+
+
+  isLoading: boolean;
+
+
+
+  error: Error | null;
+
+
+
+  refresh: () => Promise<void>;
+}
+⋮----
+export function useGameParticipation(
+  gameId: string,
+  user: User | null,
+): UseGameParticipationReturn
+</file>
+
+<file path="src/lib/bingo-logic.ts">
+import { BOARD_SIZE } from "@/lib/constants";
+import { LineType } from "@/types/common";
+import type { CompletedLine, PlayerBoard } from "@/types/schema";
+⋮----
+export function detectCompletedLines(
+  playerBoard: PlayerBoard,
+): CompletedLine[]
+</file>
+
+<file path="src/test/helpers/auth-test-helpers.ts">
+import { ulid } from "ulid";
+import { vi } from "vitest";
+import type { AuthContextType } from "@/contexts/AuthContext";
+import type { User } from "@/types/schema";
+⋮----
+export function createMockUser(overrides: Partial<User> =
+⋮----
+export function mockAuthGuard()
+⋮----
+export function mockAuthenticatedUser(
+  userOverrides: Partial<User> = {},
+): AuthContextType
+⋮----
+export function mockUnauthenticatedUser(): AuthContextType
+⋮----
+export function mockLoadingAuthState(): AuthContextType
+</file>
+
+<file path="src/test/helpers/firebase-test-helpers.ts">
+import { Timestamp } from "firebase-admin/firestore";
+import { adminAuth, adminFirestore } from "@/lib/firebase/admin";
+import type { TimestampInterface } from "@/types/firestore";
+import type { User } from "@/types/schema";
+import type { UserDocument } from "@/types/user";
+⋮----
+export function dateToAdminTimestampForTest(
+  date: Date | null | undefined,
+): TimestampInterface | null
+⋮----
+export function userToFirestoreForTest(
+  user: User,
+  passwordHash = "",
+): UserDocument
+⋮----
+// Create base document without optional fields
+⋮----
+export async function createTestUserWithGameHistory(
+  gameHistory: string[],
+  isTestUser = false,
+): Promise<
+⋮----
+export async function fillGameWithParticipants(
+  gameId: string,
+  count: number,
+): Promise<string[]>
+</file>
+
+<file path="src/types/errors.test.ts">
+import { describe, expect, it } from "vitest";
+import {
+  GeminiAnalysisError,
+  ImageRejectedError,
+  ImageUploadError,
+} from "./errors";
+</file>
+
+<file path="src/types/errors.ts">
+export class ImageUploadError extends Error
+⋮----
+constructor(
+    message: string,
+    public readonly phase:
+      | "url_generation"
+      | "storage_upload"
+      | "submission_creation",
+)
+⋮----
+export class GeminiAnalysisError extends Error
+⋮----
+constructor(
+    message: string,
+    public readonly errorType: "api_error" | "timeout" | "rate_limit",
+)
+⋮----
+export class ImageRejectedError extends Error
+⋮----
+constructor(
+    message: string,
+    public readonly reason: string,
+)
+</file>
+
+<file path=".mcp.json">
+{
+  "mcpServers": {
+    "playwright": {
+      "command": "npx",
+      "args": ["@playwright/mcp@latest"]
+    },
+    "shadcn": {
+      "command": "npx",
+      "args": ["shadcn@latest", "mcp"]
+    }
+  }
+}
+</file>
+
+<file path="vitest.global-setup.ts">
+import type { Firestore } from "firebase-admin/firestore";
+⋮----
+export async function setup()
+⋮----
+async function deleteGameSubcollections(
+  gameId: string,
+  adminFirestore: Firestore,
+)
+⋮----
+export async function teardown()
+</file>
+
+<file path=".storybook/main.ts">
+import type { StorybookConfig } from "@storybook/nextjs";
+</file>
+
+<file path="src/app/api/game/[gameId]/playerBoard/[userId]/route.test.ts">
+import type { DecodedIdToken } from "firebase-admin/auth";
+import type { NextResponse } from "next/server";
+import { ulid } from "ulid";
+import {
+  afterAll,
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
+import { adminAuth, adminFirestore } from "@/lib/firebase/admin";
+import {
+  cleanupTestUsers,
+  createApiRequest,
+} from "@/test/helpers/api-test-helpers";
+import {
+  cleanupTestGames,
+  generateTestGameTitle,
+} from "@/test/helpers/game-test-helpers";
+import type { ApiResponse } from "@/types/common";
+import { GameStatus, LineType, Role } from "@/types/common";
+import { playerBoardToFirestore } from "@/types/game";
+import type { PlayerBoard } from "@/types/schema";
+import { GET, PUT } from "./route";
+</file>
+
+<file path="src/app/api/game/[gameId]/submission/[submissionId]/route.test.ts">
+import type { DecodedIdToken } from "firebase-admin/auth";
+import type { NextResponse } from "next/server";
+import { ulid } from "ulid";
+import {
+  afterAll,
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
+import { adminAuth, adminFirestore } from "@/lib/firebase/admin";
+import {
+  cleanupTestUsers,
+  createApiRequest,
+} from "@/test/helpers/api-test-helpers";
+import {
+  cleanupTestGames,
+  generateTestGameTitle,
+} from "@/test/helpers/game-test-helpers";
+import type { ApiResponse } from "@/types/common";
+import {
+  AcceptanceStatus,
+  GameStatus,
+  ProcessingStatus,
+  Role,
+} from "@/types/common";
+import { submissionToFirestore } from "@/types/game";
+import type { Submission } from "@/types/schema";
+import { GET, PUT } from "./route";
+</file>
+
+<file path="src/app/api/game/[gameId]/submission/[submissionId]/route.ts">
+import type { NextRequest } from "next/server";
+import { NextResponse } from "next/server";
+import { adminAuth } from "@/lib/firebase/admin";
+import {
+  AdminBatchService,
+  AdminGameParticipationService,
+  AdminSubmissionService,
+} from "@/lib/firebase/admin-collections";
+import type { ApiResponse } from "@/types/common";
+import { ProcessingStatus } from "@/types/common";
+import { type Submission, submissionSchema } from "@/types/schema";
+⋮----
+export async function GET(
+  request: NextRequest,
+  { params }: { params: Promise<{ gameId: string; submissionId: string }> },
+): Promise<NextResponse<ApiResponse<Submission>>>
+⋮----
+export async function PUT(
+  request: NextRequest,
+  { params }: { params: Promise<{ gameId: string; submissionId: string }> },
+): Promise<NextResponse<ApiResponse<Submission>>>
+</file>
+
+<file path="src/app/game/[gameId]/hooks/useGameData.test.ts">
+import { renderHook, waitFor } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { User } from "@/types/schema";
+import { useGameData } from "./useGameData";
+</file>
+
+<file path="src/app/game/create/page.stories.tsx">
+import { fakerJA as faker } from "@faker-js/faker";
+import type { Meta, StoryObj } from "@storybook/nextjs";
+⋮----
+import { AuthContext } from "@/contexts/AuthContext";
+import CreateGamePage from "./page";
+⋮----
+import { auth } from "@/lib/firebase/client";
+⋮----
+type Story = StoryObj<typeof meta>;
+</file>
+
+<file path="src/app/game/join/page.browser.test.tsx">
+import { faker } from "@faker-js/faker";
+import { page, userEvent } from "@vitest/browser/context";
+import { NextIntlClientProvider } from "next-intl";
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { render } from "vitest-browser-react";
+import { mockAuthGuard } from "@/test/helpers/auth-test-helpers";
+import enMessages from "../../../../messages/en.json";
+import jaMessages from "../../../../messages/ja.json";
+⋮----
+import JoinGamePage from "./page";
+</file>
+
+<file path="src/app/game/join/page.stories.tsx">
+import { fakerJA as faker } from "@faker-js/faker";
+import type { Meta, StoryObj } from "@storybook/nextjs";
+import { AuthContext } from "@/contexts/AuthContext";
+import JoinGamePage from "./page";
+⋮----
+import { auth } from "@/lib/firebase/client";
+⋮----
+type Story = StoryObj<typeof meta>;
+</file>
+
+<file path="src/app/terms/page.tsx">
+import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
+import { TermsPageContent } from "./content";
+⋮----
+export async function generateMetadata(): Promise<Metadata>
+⋮----
+export default async function TermsPage()
+</file>
+
+<file path="src/app/layout.tsx">
+import type { Metadata } from "next";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale, getTranslations } from "next-intl/server";
+import { CookieConsentBanner } from "@/components/analytics/CookieConsentBanner";
+import { GoogleAnalytics } from "@/components/analytics/GoogleAnalytics";
+import { Footer } from "@/components/layout/Footer";
+import { Header } from "@/components/layout/Header";
+import { AnimatedGridPattern } from "@/components/magicui/animated-grid-pattern";
+import { AuthProvider } from "@/contexts/AuthContext";
+⋮----
+export async function generateMetadata(): Promise<Metadata>
+</file>
+
+<file path="src/components/game/GameInfoCard.tsx">
+import { formatDistanceToNow } from "date-fns";
+import { enUS, ja } from "date-fns/locale";
+import { Calendar, Users } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import type { GameInfo } from "@/types/schema";
+⋮----
+export interface GameInfoCardProps {
+
+
+
+  game: GameInfo;
+
+
+
+  onClick: (game: GameInfo) => void;
+
+
+
+  locale: string;
+
+
+
+  className?: string;
+}
+⋮----
+export function GameInfoCard({
+  game,
+  onClick,
+  locale,
+  className,
+}: GameInfoCardProps)
+onClick=
+</file>
+
+<file path="src/components/layout/NotificationDrawer.tsx">
+import { useTranslations } from "next-intl";
+import type { ReactElement } from "react";
+import { Button } from "@/components/ui/button";
+import {
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+} from "@/components/ui/drawer";
+import type { Notification } from "@/types/schema";
+⋮----
+type NotificationDrawerProps = {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+};
+⋮----
+export function NotificationDrawer({
+  open,
+  onOpenChange,
+}: NotificationDrawerProps): ReactElement
 </file>
 
 <file path="src/components/ui/Form.stories.tsx">
@@ -3326,14 +3501,6 @@ function onSubmit(values: ValidationFormData)
 type ComplexFormData = z.infer<typeof complexFormSchema>;
 ⋮----
 function onSubmit(values: ComplexFormData)
-</file>
-
-<file path="src/components/ui/Input.stories.tsx">
-import type { Meta, StoryObj } from "@storybook/nextjs";
-import { useId } from "react";
-import { Input } from "./input";
-⋮----
-type Story = StoryObj<typeof Input>;
 </file>
 
 <file path="src/hooks/useAuthenticatedFetch.test.ts">
@@ -3474,52 +3641,20 @@ export function getCellSubject(
 ): string | null
 </file>
 
-<file path="src/test/helpers/auth-test-helpers.ts">
-import { ulid } from "ulid";
-import { vi } from "vitest";
-import type { AuthContextType } from "@/contexts/AuthContext";
-import type { User } from "@/types/schema";
-⋮----
-export function createMockUser(overrides: Partial<User> =
-⋮----
-export function mockAuthGuard()
-⋮----
-export function mockAuthenticatedUser(
-  userOverrides: Partial<User> = {},
-): AuthContextType
-⋮----
-export function mockUnauthenticatedUser(): AuthContextType
-⋮----
-export function mockLoadingAuthState(): AuthContextType
-</file>
-
-<file path="src/test/helpers/firebase-test-helpers.ts">
-import { Timestamp } from "firebase-admin/firestore";
+<file path="src/test/helpers/api-test-helpers.ts">
+import { NextRequest } from "next/server";
 import { adminAuth, adminFirestore } from "@/lib/firebase/admin";
-import type { TimestampInterface } from "@/types/firestore";
-import type { User } from "@/types/schema";
-import type { UserDocument } from "@/types/user";
 ⋮----
-export function dateToAdminTimestampForTest(
-  date: Date | null | undefined,
-): TimestampInterface | null
+export const generateTestUsername = (prefix = TEST_PREFIX) =>
 ⋮----
-export function userToFirestoreForTest(
-  user: User,
-  passwordHash = "",
-): UserDocument
+export const createApiRequest = (
+  path: string,
+  method = "POST",
+  body?: Record<string, unknown>,
+  headers?: Record<string, string>,
+) =>
 ⋮----
-// Create base document without optional fields
-⋮----
-export async function createTestUserWithGameHistory(
-  gameHistory: string[],
-  isTestUser = false,
-): Promise<
-⋮----
-export async function fillGameWithParticipants(
-  gameId: string,
-  count: number,
-): Promise<string[]>
+export const cleanupTestUsers = async (userIds: string[]) =>
 </file>
 
 <file path="src/test/helpers/game-test-helpers.ts">
@@ -3531,93 +3666,6 @@ export const generateTestGameTitle = (prefix = TEST_PREFIX) =>
 export const cleanupTestGames = async (gameIds: string[]) =>
 ⋮----
 export const generateTestCells = () =>
-</file>
-
-<file path="src/app/api/game/[gameId]/playerBoard/[userId]/route.test.ts">
-import type { DecodedIdToken } from "firebase-admin/auth";
-import type { NextResponse } from "next/server";
-import { ulid } from "ulid";
-import {
-  afterAll,
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from "vitest";
-import { adminAuth, adminFirestore } from "@/lib/firebase/admin";
-import {
-  cleanupTestUsers,
-  createApiRequest,
-} from "@/test/helpers/api-test-helpers";
-import {
-  cleanupTestGames,
-  generateTestGameTitle,
-} from "@/test/helpers/game-test-helpers";
-import type { ApiResponse } from "@/types/common";
-import { GameStatus, LineType, Role } from "@/types/common";
-import { playerBoardToFirestore } from "@/types/game";
-import type { PlayerBoard } from "@/types/schema";
-import { GET, PUT } from "./route";
-</file>
-
-<file path="src/app/api/game/[gameId]/submission/[submissionId]/route.test.ts">
-import type { DecodedIdToken } from "firebase-admin/auth";
-import type { NextResponse } from "next/server";
-import { ulid } from "ulid";
-import {
-  afterAll,
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from "vitest";
-import { adminAuth, adminFirestore } from "@/lib/firebase/admin";
-import {
-  cleanupTestUsers,
-  createApiRequest,
-} from "@/test/helpers/api-test-helpers";
-import {
-  cleanupTestGames,
-  generateTestGameTitle,
-} from "@/test/helpers/game-test-helpers";
-import type { ApiResponse } from "@/types/common";
-import {
-  AcceptanceStatus,
-  GameStatus,
-  ProcessingStatus,
-  Role,
-} from "@/types/common";
-import { submissionToFirestore } from "@/types/game";
-import type { Submission } from "@/types/schema";
-import { GET, PUT } from "./route";
-</file>
-
-<file path="src/app/api/game/[gameId]/submission/[submissionId]/route.ts">
-import type { NextRequest } from "next/server";
-import { NextResponse } from "next/server";
-import { adminAuth } from "@/lib/firebase/admin";
-import {
-  AdminBatchService,
-  AdminGameParticipationService,
-  AdminSubmissionService,
-} from "@/lib/firebase/admin-collections";
-import type { ApiResponse } from "@/types/common";
-import { ProcessingStatus } from "@/types/common";
-import { type Submission, submissionSchema } from "@/types/schema";
-⋮----
-export async function GET(
-  request: NextRequest,
-  { params }: { params: Promise<{ gameId: string; submissionId: string }> },
-): Promise<NextResponse<ApiResponse<Submission>>>
-⋮----
-export async function PUT(
-  request: NextRequest,
-  { params }: { params: Promise<{ gameId: string; submissionId: string }> },
-): Promise<NextResponse<ApiResponse<Submission>>>
 </file>
 
 <file path="src/app/api/game/[gameId]/submission/analyze/route.test.ts">
@@ -3659,6 +3707,27 @@ type MockedGenAI = typeof genAI & {
     };
 </file>
 
+<file path="src/app/api/game/create/route.test.ts">
+import type { NextResponse } from "next/server";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { MAX_GAMES_PER_USER } from "@/lib/constants";
+import { adminAuth, adminFirestore } from "@/lib/firebase/admin";
+import {
+  cleanupTestUsers,
+  createApiRequest,
+  generateTestUsername,
+} from "@/test/helpers/api-test-helpers";
+import { createTestUserWithGameHistory } from "@/test/helpers/firebase-test-helpers";
+import {
+  cleanupTestGames,
+  generateTestCells,
+  generateTestGameTitle,
+} from "@/test/helpers/game-test-helpers";
+import type { ApiResponse } from "@/types/common";
+⋮----
+import { POST } from "./route";
+</file>
+
 <file path="src/app/api/game/public/route.ts">
 import { NextResponse } from "next/server";
 import { MAX_PARTICIPANTS_PER_GAME } from "@/lib/constants";
@@ -3691,6 +3760,44 @@ export async function GET(request: Request): Promise<
     const authHeader = request.headers.get("Authorization");
 </file>
 
+<file path="src/app/api/image/check/route.test.ts">
+import type { DecodedIdToken } from "firebase-admin/auth";
+import type { NextRequest } from "next/server";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { adminAuth } from "@/lib/firebase/admin";
+import { AdminGameService } from "@/lib/firebase/admin-collections";
+import type { Game } from "@/types/schema";
+import { POST } from "./route";
+⋮----
+const createMockRequest = (
+    body: unknown,
+    authHeader?: string,
+): NextRequest =>
+</file>
+
+<file path="src/app/game/[gameId]/hooks/useGameData.ts">
+import { useCallback, useEffect, useState } from "react";
+import type { Participant } from "@/components/game/ParticipantsList";
+import { useAuth } from "@/contexts/AuthContext";
+import { useAuthenticatedFetch } from "@/hooks/useAuthenticatedFetch";
+import type { Cell, Game, PlayerBoard, Submission } from "@/types/schema";
+⋮----
+interface GameDataState {
+  game: Game | null;
+  gameBoard: Cell[] | null;
+  playerBoard: PlayerBoard | null;
+  participants: Participant[];
+  submissions: Submission[];
+  isLoading: boolean;
+  error: string | null;
+  isUploading: boolean;
+}
+⋮----
+export function useGameData(gameId: string)
+⋮----
+const setupRealtimeListener = async () =>
+</file>
+
 <file path="src/app/terms/page.stories.tsx">
 import type { Meta, StoryObj } from "@storybook/nextjs";
 import { TermsPageContent } from "./content";
@@ -3698,18 +3805,17 @@ import { TermsPageContent } from "./content";
 type Story = StoryObj<typeof meta>;
 </file>
 
-<file path="src/app/layout.tsx">
-import type { Metadata } from "next";
+<file path="src/app/page.browser.test.tsx">
+import { page } from "@vitest/browser/context";
 import { NextIntlClientProvider } from "next-intl";
-import { getLocale, getTranslations } from "next-intl/server";
-import { CookieConsentBanner } from "@/components/analytics/CookieConsentBanner";
-import { GoogleAnalytics } from "@/components/analytics/GoogleAnalytics";
-import { Footer } from "@/components/layout/Footer";
-import { Header } from "@/components/layout/Header";
-import { AnimatedGridPattern } from "@/components/magicui/animated-grid-pattern";
+import { ulid } from "ulid";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { render } from "vitest-browser-react";
 import { AuthProvider } from "@/contexts/AuthContext";
-⋮----
-export async function generateMetadata(): Promise<Metadata>
+import type { User } from "@/types/schema";
+import enMessages from "../../messages/en.json";
+import jaMessages from "../../messages/ja.json";
+import HomePage from "./page";
 </file>
 
 <file path="src/components/analytics/CookieConsentBanner.tsx">
@@ -3753,30 +3859,77 @@ import { BingoCell } from "./BingoCell";
 type Story = StoryObj<typeof meta>;
 </file>
 
-<file path="src/components/layout/NotificationDrawer.tsx">
-import { useTranslations } from "next-intl";
-import type { ReactElement } from "react";
-import { Button } from "@/components/ui/button";
-import {
-  Drawer,
-  DrawerClose,
-  DrawerContent,
-  DrawerDescription,
-  DrawerFooter,
-  DrawerHeader,
-  DrawerTitle,
-} from "@/components/ui/drawer";
-import type { Notification } from "@/types/schema";
+<file path="src/components/game/GameInfo.stories.tsx">
+import { faker } from "@faker-js/faker";
+import type { Meta, StoryObj } from "@storybook/nextjs";
+import { GAME_ID_LENGTH } from "@/lib/constants";
+import { GameStatus } from "@/types/common";
+import type { Game } from "@/types/schema";
+import { GameInfo } from "./GameInfo";
 ⋮----
-type NotificationDrawerProps = {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-};
+type Story = StoryObj<typeof meta>;
+</file>
+
+<file path="src/components/game/SubmissionResult.tsx">
+import { AlertTriangle, CheckCircle, XCircle } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
+import type { AcceptanceStatus } from "@/types/common";
 ⋮----
-export function NotificationDrawer({
-  open,
-  onOpenChange,
-}: NotificationDrawerProps): ReactElement
+export interface SubmissionResultProps {
+
+
+
+  confidence: number;
+
+
+
+  critique_ja: string;
+
+
+
+  critique_en: string;
+
+
+
+  acceptanceStatus: AcceptanceStatus;
+
+
+
+  matchedCellSubject?: string | null;
+
+
+
+  confidenceThreshold: number;
+
+
+
+  imageUrl?: string;
+
+
+
+  className?: string;
+}
+⋮----
+const getStatusConfig = () =>
+⋮----
+className=
+⋮----
+<StatusIcon className=
+⋮----
+</file>
+
+<file path="src/components/layout/UserMenu.stories.tsx">
+import { faker } from "@faker-js/faker";
+import type { Meta, StoryObj } from "@storybook/nextjs";
+import { AuthContext } from "@/contexts/AuthContext";
+import { UserMenu } from "./UserMenu";
+⋮----
+const mockFetchForParticipatingGames = (_gameIds: string[]) =>
+⋮----
+type Story = StoryObj<typeof meta>;
 </file>
 
 <file path="src/lib/board-utils.ts">
@@ -3792,22 +3945,6 @@ export function getCellAtPosition(
 ): Cell | undefined
 ⋮----
 export function isValidBoardStructure(cells: Cell[]): boolean
-</file>
-
-<file path="src/test/helpers/api-test-helpers.ts">
-import { NextRequest } from "next/server";
-import { adminAuth, adminFirestore } from "@/lib/firebase/admin";
-⋮----
-export const generateTestUsername = (prefix = TEST_PREFIX) =>
-⋮----
-export const createApiRequest = (
-  path: string,
-  method = "POST",
-  body?: Record<string, unknown>,
-  headers?: Record<string, string>,
-) =>
-⋮----
-export const cleanupTestUsers = async (userIds: string[]) =>
 </file>
 
 <file path="src/types/game.ts">
@@ -3975,155 +4112,197 @@ export function eventFromFirestore(doc: EventDocument): Event
 export function eventToFirestore(event: Event): EventDocument
 </file>
 
-<file path="src/app/api/game/create/route.test.ts">
+<file path="src/app/api/game/[gameId]/submission/route.test.ts">
+import type { DecodedIdToken } from "firebase-admin/auth";
 import type { NextResponse } from "next/server";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { MAX_GAMES_PER_USER } from "@/lib/constants";
-import { adminAuth, adminFirestore } from "@/lib/firebase/admin";
+import { ulid } from "ulid";
+import {
+  afterAll,
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
+import { adminAuth } from "@/lib/firebase/admin";
+import {
+  AdminGameBoardService,
+  AdminGameParticipationService,
+  AdminGameService,
+  AdminPlayerBoardService,
+  AdminSubmissionService,
+  AdminTransactionService,
+} from "@/lib/firebase/admin-collections";
 import {
   cleanupTestUsers,
   createApiRequest,
-  generateTestUsername,
 } from "@/test/helpers/api-test-helpers";
-import { createTestUserWithGameHistory } from "@/test/helpers/firebase-test-helpers";
 import {
   cleanupTestGames,
-  generateTestCells,
   generateTestGameTitle,
 } from "@/test/helpers/game-test-helpers";
 import type { ApiResponse } from "@/types/common";
+import { AcceptanceStatus, GameStatus, ProcessingStatus } from "@/types/common";
+import type { AnalysisResult, Game, Submission } from "@/types/schema";
+import { GET, POST } from "./route";
 ⋮----
-import { POST } from "./route";
+interface SubmissionResponse {
+        newlyCompletedLines: number;
+        totalCompletedLines: number;
+        requiredBingoLines: number;
+      }
 </file>
 
-<file path="src/app/api/image/check/route.test.ts">
-import type { DecodedIdToken } from "firebase-admin/auth";
-import type { NextRequest } from "next/server";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { adminAuth } from "@/lib/firebase/admin";
-import { AdminGameService } from "@/lib/firebase/admin-collections";
-import type { Game } from "@/types/schema";
-import { POST } from "./route";
+<file path="src/app/api/subjects/check/route.ts">
+import { GoogleGenAI, Type } from "@google/genai";
+import { type NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import type { Locale } from "@/i18n/config";
+import { GEMINI_MODEL, GEMINI_THINKING_BUDGET } from "@/lib/constants";
+import { getUserLocale } from "@/services/locale";
 ⋮----
-const createMockRequest = (
-    body: unknown,
-    authHeader?: string,
-): NextRequest =>
-</file>
-
-<file path="src/app/game/[gameId]/hooks/useGameData.ts">
-import { useCallback, useEffect, useState } from "react";
-import type { Participant } from "@/components/game/ParticipantsList";
-import { useAuth } from "@/contexts/AuthContext";
-import { useAuthenticatedFetch } from "@/hooks/useAuthenticatedFetch";
-import type { Cell, Game, PlayerBoard, Submission } from "@/types/schema";
+type CheckSubjectsRequest = z.infer<typeof checkSubjectsSchema>;
 ⋮----
-interface GameDataState {
-  game: Game | null;
-  gameBoard: Cell[] | null;
-  playerBoard: PlayerBoard | null;
-  participants: Participant[];
-  submissions: Submission[];
-  isLoading: boolean;
-  error: string | null;
-  isUploading: boolean;
+interface CheckIssue {
+  subject: string;
+  reason: string;
 }
 ⋮----
-export function useGameData(gameId: string)
+interface CheckResponse {
+  ok: boolean;
+  issues?: CheckIssue[];
+}
 ⋮----
-const setupRealtimeListener = async () =>
+const _getStrictPromptTemplate = (params: CheckSubjectsRequest) =>
+⋮----
+const getPromptTemplate = (params: CheckSubjectsRequest) =>
+⋮----
+export async function POST(request: NextRequest)
 </file>
 
-<file path="src/app/page.browser.test.tsx">
-import { page } from "@vitest/browser/context";
-import { NextIntlClientProvider } from "next-intl";
-import { ulid } from "ulid";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render } from "vitest-browser-react";
-import { AuthProvider } from "@/contexts/AuthContext";
-import type { User } from "@/types/schema";
-import enMessages from "../../messages/en.json";
-import jaMessages from "../../messages/ja.json";
-import HomePage from "./page";
-</file>
-
-<file path="src/components/game/GameInfo.stories.tsx">
-import { faker } from "@faker-js/faker";
+<file path="src/app/game/[gameId]/share/page.stories.tsx">
+import { fakerJA as faker } from "@faker-js/faker";
 import type { Meta, StoryObj } from "@storybook/nextjs";
-import { GAME_ID_LENGTH } from "@/lib/constants";
+import { BOARD_SIZE, CENTER_CELL_INDEX, NON_FREE_CELLS } from "@/lib/constants";
 import { GameStatus } from "@/types/common";
-import type { Game } from "@/types/schema";
-import { GameInfo } from "./GameInfo";
+import type { Cell, Game } from "@/types/schema";
+import SharePage from "./page";
+⋮----
+const generateSampleCells = (): Cell[] =>
 ⋮----
 type Story = StoryObj<typeof meta>;
+</file>
+
+<file path="src/app/game/[gameId]/share/page.tsx">
+import {
+  ActivityIcon,
+  CalendarIcon,
+  PercentIcon,
+  PlayIcon,
+  TableIcon,
+} from "lucide-react";
+import { useParams, useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { useEffect, useState } from "react";
+import { BingoBoard } from "@/components/game/BingoBoard";
+import { InfoCard } from "@/components/game/InfoCard";
+import { QRCodeCard } from "@/components/game/QRCodeCard";
+import { HyperText } from "@/components/magicui/hyper-text";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { useAuth } from "@/contexts/AuthContext";
+import { useGameJoin } from "@/hooks/useGameJoin";
+import { useGameParticipation } from "@/hooks/useGameParticipation";
+import { BASE_URL } from "@/lib/constants";
+import { formatDate } from "@/lib/utils";
+import { GameStatus } from "@/types/common";
+import type { Game, GameBoard } from "@/types/schema";
+⋮----
+async function fetchData()
+⋮----
+const handleJoinClick = async () =>
+⋮----
+// Already participating, just navigate to game page
+⋮----
+// Not participating yet, join the game first
+⋮----
+// Successfully joined or already participating, navigate to game page
+⋮----
+// Join failed, but still try to navigate (user might already be joined)
+⋮----
+// Get the current URL for QR code
+⋮----
+// Format game status for display
+⋮----
+{/* Game information header */}
+⋮----
+{/* Play/Join game button */}
+⋮----
+{/* QR code (public games only) or Game ID (private games) */}
+⋮----
+{/* Bingo board preview */}
+⋮----
+{/* Game settings information */}
+⋮----
+title=
+</file>
+
+<file path="src/app/page.tsx">
+import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { useState } from "react";
+⋮----
+import { LoginForm } from "@/components/auth/LoginForm";
+import { RegisterForm } from "@/components/auth/RegisterForm";
+import { StepCard } from "@/components/home/StepCard";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useAuth } from "@/contexts/AuthContext";
+⋮----
+const handleAuthSuccess = () =>
+⋮----
+const handleAuthError = (error: Error) =>
+⋮----
+title=
+⋮----
+imageSrc=
+⋮----
+description=
+</file>
+
+<file path="src/components/game/BingoBoard.stories.tsx">
+import { fakerJA as faker } from "@faker-js/faker";
+import type { Meta, StoryObj } from "@storybook/nextjs";
+import { BOARD_SIZE, CENTER_CELL_INDEX, NON_FREE_CELLS } from "@/lib/constants";
+import type { Cell } from "@/types/schema";
+import { BingoBoard } from "./BingoBoard";
+import type { BingoCellState } from "./BingoCell";
+⋮----
+type Story = StoryObj<typeof meta>;
+⋮----
+const generateSampleCells = (): Cell[] =>
+⋮----
+const generateSampleCellStates = (
+  pattern: "none" | "random" | "row" | "column" | "diagonal" | "all",
+): Record<string, BingoCellState> =>
+⋮----
+const generateCompletedLines = (
+  pattern: "none" | "row" | "column" | "diagonal" | "multiple",
+): number[][] =>
 </file>
 
 <file path="src/components/game/SubmissionResult.stories.tsx">
 import type { Meta, StoryObj } from "@storybook/nextjs";
 import { AcceptanceStatus } from "@/types/common";
 import { SubmissionResult } from "./SubmissionResult";
-⋮----
-type Story = StoryObj<typeof meta>;
-</file>
-
-<file path="src/components/game/SubmissionResult.tsx">
-import { AlertTriangle, CheckCircle, XCircle } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { cn } from "@/lib/utils";
-import type { AcceptanceStatus } from "@/types/common";
-⋮----
-export interface SubmissionResultProps {
-
-
-
-  confidence: number;
-
-
-
-  critique_ja: string;
-
-
-
-  critique_en: string;
-
-
-
-  acceptanceStatus: AcceptanceStatus;
-
-
-
-  matchedCellSubject?: string | null;
-
-
-
-  confidenceThreshold: number;
-
-
-
-  imageUrl?: string;
-
-
-
-  className?: string;
-}
-⋮----
-const getStatusConfig = () =>
-⋮----
-className=
-⋮----
-<StatusIcon className=
-⋮----
-</file>
-
-<file path="src/components/layout/UserMenu.stories.tsx">
-import { faker } from "@faker-js/faker";
-import type { Meta, StoryObj } from "@storybook/nextjs";
-import { AuthContext } from "@/contexts/AuthContext";
-import { UserMenu } from "./UserMenu";
-⋮----
-const mockFetchForParticipatingGames = (_gameIds: string[]) =>
 ⋮----
 type Story = StoryObj<typeof meta>;
 </file>
@@ -4310,49 +4489,19 @@ export async function submitImage(
 ): Promise<ImageSubmissionResult>
 </file>
 
-<file path="src/app/api/game/[gameId]/submission/route.test.ts">
-import type { DecodedIdToken } from "firebase-admin/auth";
-import type { NextResponse } from "next/server";
-import { ulid } from "ulid";
-import {
-  afterAll,
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from "vitest";
-import { adminAuth } from "@/lib/firebase/admin";
-import {
-  AdminGameBoardService,
-  AdminGameParticipationService,
-  AdminGameService,
-  AdminPlayerBoardService,
-  AdminSubmissionService,
-  AdminTransactionService,
-} from "@/lib/firebase/admin-collections";
-import {
-  cleanupTestUsers,
-  createApiRequest,
-} from "@/test/helpers/api-test-helpers";
-import {
-  cleanupTestGames,
-  generateTestGameTitle,
-} from "@/test/helpers/game-test-helpers";
-import type { ApiResponse } from "@/types/common";
-import { AcceptanceStatus, GameStatus, ProcessingStatus } from "@/types/common";
-import type { AnalysisResult, Game, Submission } from "@/types/schema";
-import { GET, POST } from "./route";
+<file path="src/app/api/subjects/check/route.test.ts">
+import { beforeAll, describe, expect, it } from "vitest";
+import { createApiRequest } from "@/test/helpers/api-test-helpers";
+import { POST as generatePOST } from "../generate/route";
+import { POST } from "./route";
 ⋮----
-interface SubmissionResponse {
-        newlyCompletedLines: number;
-        totalCompletedLines: number;
-        requiredBingoLines: number;
-      }
+interface CheckIssue {
+  subject: string;
+  reason: string;
+}
 </file>
 
-<file path="src/app/api/subjects/check/route.ts">
+<file path="src/app/api/subjects/generate/route.ts">
 import { GoogleGenAI, Type } from "@google/genai";
 import { type NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
@@ -4360,90 +4509,19 @@ import type { Locale } from "@/i18n/config";
 import { GEMINI_MODEL, GEMINI_THINKING_BUDGET } from "@/lib/constants";
 import { getUserLocale } from "@/services/locale";
 ⋮----
-type CheckSubjectsRequest = z.infer<typeof checkSubjectsSchema>;
+type GenerateSubjectsRequest = z.infer<typeof generateSubjectsSchema>;
 ⋮----
-interface CheckIssue {
-  subject: string;
-  reason: string;
-}
-⋮----
-interface CheckResponse {
-  ok: boolean;
-  issues?: CheckIssue[];
-}
-⋮----
-const _getStrictPromptTemplate = (params: CheckSubjectsRequest) =>
-⋮----
-const getPromptTemplate = (params: CheckSubjectsRequest) =>
+const getPromptTemplate = (params: GenerateSubjectsRequest) =>
 ⋮----
 export async function POST(request: NextRequest)
-</file>
-
-<file path="src/app/game/[gameId]/share/page.stories.tsx">
-import { fakerJA as faker } from "@faker-js/faker";
-import type { Meta, StoryObj } from "@storybook/nextjs";
-import { BOARD_SIZE, CENTER_CELL_INDEX, NON_FREE_CELLS } from "@/lib/constants";
-import { GameStatus } from "@/types/common";
-import type { Cell, Game } from "@/types/schema";
-import SharePage from "./page";
 ⋮----
-const generateSampleCells = (): Cell[] =>
+// Remove empty strings
 ⋮----
-type Story = StoryObj<typeof meta>;
-</file>
-
-<file path="src/app/game/[gameId]/share/page.tsx">
-import {
-  ActivityIcon,
-  CalendarIcon,
-  PercentIcon,
-  PlayIcon,
-  TableIcon,
-} from "lucide-react";
-import { useParams, useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
-import { BingoBoard } from "@/components/game/BingoBoard";
-import { InfoCard } from "@/components/game/InfoCard";
-import { QRCodeCard } from "@/components/game/QRCodeCard";
-import { HyperText } from "@/components/magicui/hyper-text";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { useAuth } from "@/contexts/AuthContext";
-import { useGameJoin } from "@/hooks/useGameJoin";
-import { useGameParticipation } from "@/hooks/useGameParticipation";
-import { BASE_URL } from "@/lib/constants";
-import { formatDate } from "@/lib/utils";
-import { GameStatus } from "@/types/common";
-import type { Game, GameBoard } from "@/types/schema";
+// Remove duplicates (case-insensitive)
 ⋮----
-async function fetchData()
+// Warn if we have fewer candidates than requested
 ⋮----
-const handleJoinClick = async () =>
-⋮----
-// Already participating, just navigate to game page
-⋮----
-// Not participating yet, join the game first
-⋮----
-// Successfully joined or already participating, navigate to game page
-⋮----
-// Join failed, but still try to navigate (user might already be joined)
-⋮----
-// Get the current URL for QR code
-⋮----
-// Format game status for display
-⋮----
-{/* Game information header */}
-⋮----
-{/* Play/Join game button */}
-⋮----
-{/* QR code (public games only) or Game ID (private games) */}
-⋮----
-{/* Bingo board preview */}
-⋮----
-{/* Game settings information */}
-⋮----
-title=
+// This should be rare with structured output, but keep as fallback
 </file>
 
 <file path="src/app/game/[gameId]/page.stories.tsx">
@@ -4460,61 +4538,6 @@ const generateSampleCells = (): Cell[] =>
 import { auth } from "@/lib/firebase/client";
 ⋮----
 type Story = StoryObj<typeof meta>;
-</file>
-
-<file path="src/app/page.tsx">
-import Link from "next/link";
-import { useTranslations } from "next-intl";
-import { useState } from "react";
-⋮----
-import { LoginForm } from "@/components/auth/LoginForm";
-import { RegisterForm } from "@/components/auth/RegisterForm";
-import { StepCard } from "@/components/home/StepCard";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useAuth } from "@/contexts/AuthContext";
-⋮----
-const handleAuthSuccess = () =>
-⋮----
-const handleAuthError = (error: Error) =>
-⋮----
-title=
-⋮----
-imageSrc=
-⋮----
-description=
-</file>
-
-<file path="src/components/game/BingoBoard.stories.tsx">
-import { fakerJA as faker } from "@faker-js/faker";
-import type { Meta, StoryObj } from "@storybook/nextjs";
-import { BOARD_SIZE, CENTER_CELL_INDEX, NON_FREE_CELLS } from "@/lib/constants";
-import type { Cell } from "@/types/schema";
-import { BingoBoard } from "./BingoBoard";
-import type { BingoCellState } from "./BingoCell";
-⋮----
-type Story = StoryObj<typeof meta>;
-⋮----
-const generateSampleCells = (): Cell[] =>
-⋮----
-const generateSampleCellStates = (
-  pattern: "none" | "random" | "row" | "column" | "diagonal" | "all",
-): Record<string, BingoCellState> =>
-⋮----
-const generateCompletedLines = (
-  pattern: "none" | "row" | "column" | "diagonal" | "multiple",
-): number[][] =>
-</file>
-
-<file path="src/lib/constants.ts">
-
 </file>
 
 <file path="src/app/api/game/[gameId]/join/route.test.ts">
@@ -4602,65 +4625,6 @@ export async function POST(
 // Map specific transaction errors to appropriate response codes
 </file>
 
-<file path="src/app/api/subjects/check/route.test.ts">
-import { beforeAll, describe, expect, it } from "vitest";
-import { createApiRequest } from "@/test/helpers/api-test-helpers";
-import { POST as generatePOST } from "../generate/route";
-import { POST } from "./route";
-⋮----
-interface CheckIssue {
-  subject: string;
-  reason: string;
-}
-</file>
-
-<file path="src/app/api/subjects/generate/route.ts">
-import { GoogleGenAI, Type } from "@google/genai";
-import { type NextRequest, NextResponse } from "next/server";
-import { z } from "zod";
-import type { Locale } from "@/i18n/config";
-import { GEMINI_MODEL, GEMINI_THINKING_BUDGET } from "@/lib/constants";
-import { getUserLocale } from "@/services/locale";
-⋮----
-type GenerateSubjectsRequest = z.infer<typeof generateSubjectsSchema>;
-⋮----
-const getPromptTemplate = (params: GenerateSubjectsRequest) =>
-⋮----
-export async function POST(request: NextRequest)
-⋮----
-// Remove empty strings
-⋮----
-// Remove duplicates (case-insensitive)
-⋮----
-// Warn if we have fewer candidates than requested
-⋮----
-// This should be rare with structured output, but keep as fallback
-</file>
-
-<file path="vitest.config.mts">
-import react from "@vitejs/plugin-react";
-import tsconfigPaths from "vite-tsconfig-paths";
-import { coverageConfigDefaults, defineConfig } from "vitest/config";
-⋮----
-envDir: ".", // Load .env files from root directory
-⋮----
-fileParallelism: false, // Disable file-level parallelism for Firebase 12.6.0 compatibility
-⋮----
-testTimeout: 30000, // Increase timeout for Gemini API operations
-⋮----
-"**/*.stories.{ts,tsx}", // Exclude Storybook stories
-"**/stories/example/*.tsx", // Exclude example stories
-"next.config.ts", // Exclude Next.js config
-"playwright.config.ts", // Exclude Playwright config
-"postcss.config.mjs", // Exclude PostCSS config
-"scripts/**/*.ts", // Exclude scripts
-"src/app/debug/**/*", // Exclude debug pages
-"src/components/magicui/*.tsx", // Exclude Magic UI components
-"src/components/ui/*.tsx", // Exclude shadcn/ui components
-"src/i18n/*.ts", // Exclude i18n config
-"storybook-static/**", // Exclude Storybook static files
-</file>
-
 <file path="src/app/api/game/[gameId]/submission/analyze/route.ts">
 import { GoogleGenAI, Type } from "@google/genai";
 import type { NextRequest } from "next/server";
@@ -4724,6 +4688,16 @@ export async function POST(
 > {
   try {
     console.log("ℹ️ XXX: ~ image/check/route.ts ~ POST called");
+</file>
+
+<file path="src/lib/constants.ts">
+
+</file>
+
+<file path="vitest.config.mts">
+import react from "@vitejs/plugin-react";
+import tsconfigPaths from "vite-tsconfig-paths";
+import { coverageConfigDefaults, defineConfig } from "vitest/config";
 </file>
 
 <file path="src/app/api/game/[gameId]/submission/route.ts">
@@ -4863,92 +4837,6 @@ console.error("Image preview error:", error);
 ⋮----
 e.stopPropagation();
 handleUpload();
-</file>
-
-<file path="src/app/game/create/page.tsx">
-import { zodResolver } from "@hookform/resolvers/zod";
-import { format } from "date-fns";
-import { CalendarIcon } from "lucide-react";
-import { useTranslations } from "next-intl";
-import { useId, useState } from "react";
-import { type Resolver, type SubmitHandler, useForm } from "react-hook-form";
-import { AuthGuard } from "@/components/auth/AuthGuard";
-import { BingoBoard } from "@/components/game/BingoBoard";
-import { type Subject, SubjectList } from "@/components/game/SubjectList";
-import { ShineBorder } from "@/components/magicui/shine-border";
-import { Button } from "@/components/ui/button";
-import { Calendar } from "@/components/ui/calendar";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Form,
-  FormControl,
-  FormDescription,
-  FormField,
-  FormItem,
-  FormLabel,
-} from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
-import { Switch } from "@/components/ui/switch";
-import { Textarea } from "@/components/ui/textarea";
-import { TranslatedFormMessage } from "@/components/ui/translated-form-message";
-import { useAuth } from "@/contexts/AuthContext";
-import { trackGameCreated } from "@/lib/analytics";
-import {
-  BOARD_CENTER_COORD,
-  BOARD_SIZE,
-  CENTER_CELL_INDEX,
-  DEFAULT_GAME_EXPIRATION_DAYS,
-  FIXED_MAX_SUBMISSIONS_PER_USER,
-  MAX_CONFIDENCE_THRESHOLD,
-  MAX_GAME_EXPIRATION_DAYS,
-  MAX_GAMES_PER_USER,
-  MIN_CONFIDENCE_THRESHOLD,
-  NON_FREE_CELLS,
-  TEMPORARY_GAME_RESTRICTIONS,
-} from "@/lib/constants";
-import { auth } from "@/lib/firebase/client";
-import { cn } from "@/lib/utils";
-import type { Cell, GameCreationData } from "@/types/schema";
-import { gameCreationSchema } from "@/types/schema";
-⋮----
-type GameCreateFormValues = GameCreationData;
-⋮----
-expiresAt: defaultExpiresAt, // Now 30 days (Issue #157)
-isPublic: TEMPORARY_GAME_RESTRICTIONS.defaultIsPublic, // true (Issue #158)
-isPhotoSharingEnabled: false, // Force OFF (Issue #158)
-skipImageCheck: false, // Force checks ON (Issue #158)
-⋮----
-maxSubmissionsPerUser: FIXED_MAX_SUBMISSIONS_PER_USER, // 30 (Issue #158)
-⋮----
-// Watch title and theme values for button enabling/disabling
-⋮----
-const generateSubjects = async () =>
-⋮----
-const updateCells = (subjectList: Subject[]) =>
-⋮----
-/**
-   * Handle subjects change from SubjectList component
-   */
-const handleSubjectsChange = (newSubjects: Subject[]) =>
-⋮----
-// State for form submission
-⋮----
-/**
-   * Handle form submission
-   */
-const onSubmit: SubmitHandler<GameCreateFormValues> = async (data) =>
-⋮----
-<form onSubmit=
-⋮----
-setSubjects([]);
-setCells([]);
-⋮----
-const today = new Date();
 </file>
 
 <file path="src/components/layout/UserMenu.tsx">
@@ -5309,7 +5197,7 @@ Pingoは、AIによる画像判定を活用したビンゴゲームです。
     - **最新ドキュメントを読む** - 外部サービス連携前に公式ドキュメントを確認
     - 現在は2025年10月、Claude Codeの知識はここから1年ほど古い
     - ユーザから提示されたURLは必ず参照せよ
-    - Playwright, Context 7, Serena等のMCPを積極的に活用せよ
+    - Playwright, Context 7等のMCPを積極的に活用せよ
 - **全コメントは英語** - "何を"ではなく"なぜ"を説明
 - **Git操作ルール** - Git操作は基本的にユーザーが行う
   - **Claude Codeが実行して良いGit操作**：
@@ -5323,26 +5211,6 @@ Pingoは、AIによる画像判定を活用したビンゴゲームです。
     - その他すべてのGit操作
   - mainブランチで直接作業することは厳禁
 - **既存の実装パターンを必ず確認** せよ
-  - **新機能実装前の必須チェックリスト**（すべて実施してから実装開始）：
-    1. **メモリーバンクを読む**：
-       - `mcp__serena__read_memory` で `codebase_structure` と `coding_conventions` を参照
-       - プロジェクト全体のアーキテクチャと既存パターンを理解
-    2. **類似コンポーネント/関数を検索**：
-       - `mcp__serena__find_symbol` で既存の実装を検索（例：`GameInfoCard`、`resolveCellId`）
-       - `Grep` ツールでキーワード検索（例：「image upload」、「validation」）
-       - 既存コードを **必ず読んでから** 新規実装を判断
-    3. **重複チェック**：
-       - 同じ機能が既に実装されていないか確認
-       - 既存の関数/コンポーネントを再利用できないか検討
-       - **車輪の再発明を絶対に避ける**
-    4. **型定義の確認**：
-       - `src/types/schema.ts` で既存のZodスキーマと型定義を確認
-       - Pick、Omit、Partialで既存型を流用できないか検討
-       - **インライン型定義を避け、共有型を作成**
-    5. **実装パターンの踏襲**：
-       - 既存コードのスタイル、構造、命名規則に従う
-       - 一貫性のある実装を心がける
-  - **重要**：類似機能を発見したら、必ずユーザーに報告して確認を取る
 - **型安全性が重要** - TypeScriptを厳密に使用
 - **全てをテストする** - テストが通るまで次に進まない
   - テスト用のユーザ
@@ -5384,36 +5252,6 @@ Pingoは、AIによる画像判定を活用したビンゴゲームです。
 - `src/app/api/image/upload/route.ts`
 - `src/app/api/game/[gameId]/submission/analyze/route.ts`
 
-### セキュリティ・本番対応（高）
-
-- APIキーのセキュリティレビュー
-
-## メモリーバンクファイル
-
-### 重要：タスク開始時に必ず関連メモリーを読むこと
-
-利用可能なメモリー（`mcp__serena__read_memory` で読み込み）：
-
-- **`codebase_structure`** - ディレクトリ構造、アーキテクチャパターン、主要コンポーネント
-  - **すべてのタスクで最初に読む**
-  - 既存の実装場所、パターン、依存関係を理解
-- **`coding_conventions`** - コーディング規約、ベストプラクティス、実例
-  - DRY原則、型定義、LLM出力処理、定数管理等
-  - **既存パターンに従うために必読**
-- **`project_overview`** - 技術スタック、プロジェクト構造、主な機能
-  - プロジェクト全体の理解に使用
-- **`current_status_priorities`** - 現在の状況と優先タスク
-  - 進行中の作業や優先度の把握
-- **`suggested_commands`** - よく使うコマンド、デバッグ手順
-- **`task_completion_checklist`** - タスク完了時のチェックリスト
-
-参考ドキュメント（`docs/`内）：
-
-- `ProjectBrief.md` - プロジェクトの目標と要件
-- `TechnicalSpecification.md` - 完全な技術仕様
-- `Progress.md` - 現在の状況と次のステップ
-- `Archived_YYYYMMDD.md` - 過去の開発履歴
-
 ## 開発時の注意事項
 
 - **モバイルファースト設計** - 主にスマートフォンを対象
@@ -5447,6 +5285,92 @@ Pingoは、AIによる画像判定を活用したビンゴゲームです。
 - [Vitest](https://vitest.dev/) - 単体テスト
 - [Playwright](https://playwright.dev/) - E2Eテスト
 - [Testing Library](https://testing-library.com/docs/react-testing-library/intro/)
+</file>
+
+<file path="src/app/game/create/page.tsx">
+import { zodResolver } from "@hookform/resolvers/zod";
+import { format } from "date-fns";
+import { CalendarIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useId, useState } from "react";
+import { type Resolver, type SubmitHandler, useForm } from "react-hook-form";
+import { AuthGuard } from "@/components/auth/AuthGuard";
+import { BingoBoard } from "@/components/game/BingoBoard";
+import { type Subject, SubjectList } from "@/components/game/SubjectList";
+import { ShineBorder } from "@/components/magicui/shine-border";
+import { Button } from "@/components/ui/button";
+import { Calendar } from "@/components/ui/calendar";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
+import { TranslatedFormMessage } from "@/components/ui/translated-form-message";
+import { useAuth } from "@/contexts/AuthContext";
+import { trackGameCreated } from "@/lib/analytics";
+import {
+  BOARD_CENTER_COORD,
+  BOARD_SIZE,
+  CENTER_CELL_INDEX,
+  DEFAULT_GAME_EXPIRATION_DAYS,
+  FIXED_MAX_SUBMISSIONS_PER_USER,
+  MAX_CONFIDENCE_THRESHOLD,
+  MAX_GAME_EXPIRATION_DAYS,
+  MAX_GAMES_PER_USER,
+  MIN_CONFIDENCE_THRESHOLD,
+  NON_FREE_CELLS,
+  TEMPORARY_GAME_RESTRICTIONS,
+} from "@/lib/constants";
+import { auth } from "@/lib/firebase/client";
+import { cn } from "@/lib/utils";
+import type { Cell, GameCreationData } from "@/types/schema";
+import { gameCreationSchema } from "@/types/schema";
+⋮----
+type GameCreateFormValues = GameCreationData;
+⋮----
+expiresAt: defaultExpiresAt, // Now 30 days (Issue #157)
+isPublic: TEMPORARY_GAME_RESTRICTIONS.defaultIsPublic, // true (Issue #158)
+isPhotoSharingEnabled: false, // Force OFF (Issue #158)
+skipImageCheck: false, // Force checks ON (Issue #158)
+⋮----
+maxSubmissionsPerUser: FIXED_MAX_SUBMISSIONS_PER_USER, // 30 (Issue #158)
+⋮----
+// Watch title and theme values for button enabling/disabling
+⋮----
+const generateSubjects = async () =>
+⋮----
+const updateCells = (subjectList: Subject[]) =>
+⋮----
+/**
+   * Handle subjects change from SubjectList component
+   */
+const handleSubjectsChange = (newSubjects: Subject[]) =>
+⋮----
+// State for form submission
+⋮----
+/**
+   * Handle form submission
+   */
+const onSubmit: SubmitHandler<GameCreateFormValues> = async (data) =>
+⋮----
+<form onSubmit=
+⋮----
+setSubjects([]);
+setCells([]);
+⋮----
+const today = new Date();
 </file>
 
 <file path="src/app/game/join/page.tsx">
@@ -5566,9 +5490,9 @@ import {
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
-    "@google/genai": "^1.32.0",
+    "@google/genai": "^1.35.0",
     "@hookform/resolvers": "^5.2.2",
-    "@next/third-parties": "^16.0.8",
+    "@next/third-parties": "^16.1.1",
     "@radix-ui/react-accordion": "^1.2.12",
     "@radix-ui/react-avatar": "^1.1.11",
     "@radix-ui/react-dialog": "^1.1.15",
@@ -5584,27 +5508,27 @@ import {
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "date-fns": "^4.1.0",
-    "firebase": "^12.6.0",
+    "firebase": "^12.7.0",
     "firebase-admin": "^13.6.0",
     "heic2any": "^0.0.4",
-    "lucide-react": "^0.556.0",
-    "motion": "^12.23.25",
+    "lucide-react": "^0.562.0",
+    "motion": "^12.26.0",
     "next": "^15.5.6",
     "next-intl": "^4.5.8",
     "qrcode.react": "^4.2.0",
-    "react": "^19.2.1",
-    "react-day-picker": "^9.12.0",
-    "react-dom": "^19.2.1",
-    "react-hook-form": "^7.68.0",
+    "react": "^19.2.3",
+    "react-day-picker": "^9.13.0",
+    "react-dom": "^19.2.3",
+    "react-hook-form": "^7.71.0",
     "tailwind-merge": "^3.4.0",
     "ulid": "^3.0.2",
     "vaul": "^1.1.2",
-    "zod": "^4.1.13"
+    "zod": "^4.3.5"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.3.8",
-    "@faker-js/faker": "^10.1.0",
-    "@lingual/i18n-check": "^0.8.15",
+    "@biomejs/biome": "2.3.11",
+    "@faker-js/faker": "^10.2.0",
+    "@lingual/i18n-check": "^0.8.17",
     "@playwright/test": "^1.57.0",
     "@storybook/addon-a11y": "^9.1.13",
     "@storybook/addon-docs": "^9.1.13",
@@ -5622,11 +5546,11 @@ import {
     "@vitest/browser": "^3.2.4",
     "@vitest/coverage-istanbul": "^3.2.4",
     "dotenv": "^17.2.3",
-    "jsdom": "^27.3.0",
-    "knip": "^5.73.0",
-    "lefthook": "^2.0.9",
+    "jsdom": "^27.4.0",
+    "knip": "^5.80.2",
+    "lefthook": "^2.0.14",
     "playwright": "^1.57.0",
-    "shadcn": "^3.5.2",
+    "shadcn": "^3.6.3",
     "storybook": "^9.1.13",
     "storybook-next-intl": "^2.0.13",
     "tailwindcss": "^4",
