@@ -39,12 +39,24 @@ export async function generateMetadata(): Promise<Metadata> {
 
 async function getRequestOrigin(): Promise<URL> {
   const headerList = await headers();
-  const host = headerList.get("x-forwarded-host") ?? headerList.get("host");
-  if (!host) return new URL(BASE_URL);
+  // Proxies may append values ("https,http"); the first one is the client-facing hop
+  const firstValue = (name: string) =>
+    headerList.get(name)?.split(",")[0]?.trim() || undefined;
+
+  const host = firstValue("x-forwarded-host") ?? firstValue("host");
   // Cloud Run terminates TLS in front of the container and reports the
   // original scheme only through x-forwarded-proto
-  const protocol = headerList.get("x-forwarded-proto") ?? "https";
-  return new URL(`${protocol}://${host}`);
+  const protocol =
+    firstValue("x-forwarded-proto") === "http" ? "http" : "https";
+  if (!host) return new URL(BASE_URL);
+
+  // This runs for every page in the root layout, so a malformed header must
+  // degrade the preview URL instead of failing the whole page with a 500
+  try {
+    return new URL(`${protocol}://${host}`);
+  } catch {
+    return new URL(BASE_URL);
+  }
 }
 
 export default async function RootLayout({
