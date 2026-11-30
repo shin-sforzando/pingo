@@ -1,6 +1,6 @@
-import { page, userEvent } from "@vitest/browser/context";
 import { NextIntlClientProvider } from "next-intl";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import enMessages from "../../../messages/en.json";
 import jaMessages from "../../../messages/ja.json";
@@ -31,7 +31,7 @@ describe("NotificationDrawer", () => {
 
   describe("with Japanese locale", () => {
     it("displays Japanese title and description when open", async () => {
-      render(
+      await render(
         <NextIntlClientProvider locale="ja" messages={jaMessages}>
           <NotificationDrawer open={true} onOpenChange={mockOnOpenChange} />
         </NextIntlClientProvider>,
@@ -50,7 +50,7 @@ describe("NotificationDrawer", () => {
     });
 
     it("calls onOpenChange when close button is clicked", async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <NextIntlClientProvider locale="ja" messages={jaMessages}>
           <NotificationDrawer open={true} onOpenChange={mockOnOpenChange} />
         </NextIntlClientProvider>,
@@ -65,7 +65,7 @@ describe("NotificationDrawer", () => {
 
   describe("with English locale", () => {
     it("displays English title and description when open", async () => {
-      render(
+      await render(
         <NextIntlClientProvider locale="en" messages={enMessages}>
           <NotificationDrawer open={true} onOpenChange={mockOnOpenChange} />
         </NextIntlClientProvider>,
@@ -84,7 +84,7 @@ describe("NotificationDrawer", () => {
     });
 
     it("calls onOpenChange when close button is clicked", async () => {
-      const { getByText } = render(
+      const { getByText } = await render(
         <NextIntlClientProvider locale="en" messages={enMessages}>
           <NotificationDrawer open={true} onOpenChange={mockOnOpenChange} />
         </NextIntlClientProvider>,

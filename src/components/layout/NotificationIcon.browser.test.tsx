@@ -1,6 +1,6 @@
-import { page, userEvent } from "@vitest/browser/context";
 import { NextIntlClientProvider } from "next-intl";
 import { describe, expect, it, vi } from "vitest";
+import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import jaMessages from "../../../messages/ja.json";
 import { NotificationIcon } from "./NotificationIcon";
@@ -38,7 +38,7 @@ describe("NotificationIcon", () => {
   });
 
   it("renders the bell icon", async () => {
-    render(
+    await render(
       <NextIntlClientProvider locale="ja" messages={jaMessages}>
         <NotificationIcon />
       </NextIntlClientProvider>,
@@ -51,7 +51,7 @@ describe("NotificationIcon", () => {
   });
 
   it("does not show the unread indicator when hasUnreadNotifications is false", async () => {
-    render(
+    await render(
       <NextIntlClientProvider locale="ja" messages={jaMessages}>
         <NotificationIcon hasUnreadNotifications={false} />
       </NextIntlClientProvider>,
@@ -63,7 +63,7 @@ describe("NotificationIcon", () => {
   });
 
   it("shows the unread indicator when hasUnreadNotifications is true", async () => {
-    render(
+    await render(
       <NextIntlClientProvider locale="ja" messages={jaMessages}>
         <NotificationIcon hasUnreadNotifications={true} />
       </NextIntlClientProvider>,
@@ -75,7 +75,7 @@ describe("NotificationIcon", () => {
   });
 
   it("has the correct aria-label when hasUnreadNotifications is true", async () => {
-    render(
+    await render(
       <NextIntlClientProvider locale="ja" messages={jaMessages}>
         <NotificationIcon hasUnreadNotifications={true} />
       </NextIntlClientProvider>,
@@ -88,7 +88,7 @@ describe("NotificationIcon", () => {
   });
 
   it("opens the notification drawer when clicked", async () => {
-    render(
+    await render(
       <NextIntlClientProvider locale="ja" messages={jaMessages}>
         <NotificationIcon />
       </NextIntlClientProvider>,
@@ -105,7 +105,7 @@ describe("NotificationIcon", () => {
   });
 
   it("closes the notification drawer when the drawer is clicked", async () => {
-    render(
+    await render(
       <NextIntlClientProvider locale="ja" messages={jaMessages}>
         <NotificationIcon />
       </NextIntlClientProvider>,

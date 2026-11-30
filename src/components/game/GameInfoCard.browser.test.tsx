@@ -1,5 +1,5 @@
-import { page, userEvent } from "@vitest/browser/context";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import type { GameInfo } from "@/types/schema";
 import { GameInfoCard } from "./GameInfoCard";
@@ -23,7 +23,7 @@ describe("GameInfoCard", () => {
 
   describe("rendering", () => {
     it("should render game title and ID", async () => {
-      render(
+      await render(
         <GameInfoCard game={mockGame} onClick={mockOnClick} locale="en" />,
       );
 
@@ -32,7 +32,7 @@ describe("GameInfoCard", () => {
     });
 
     it("should render game theme", async () => {
-      render(
+      await render(
         <GameInfoCard game={mockGame} onClick={mockOnClick} locale="en" />,
       );
 
@@ -40,7 +40,7 @@ describe("GameInfoCard", () => {
     });
 
     it("should render notes when provided", async () => {
-      render(
+      await render(
         <GameInfoCard game={mockGame} onClick={mockOnClick} locale="en" />,
       );
 
@@ -53,7 +53,7 @@ describe("GameInfoCard", () => {
         notes: undefined,
       };
 
-      const { container } = render(
+      const { container } = await render(
         <GameInfoCard
           game={gameWithoutNotes}
           onClick={mockOnClick}
@@ -66,7 +66,7 @@ describe("GameInfoCard", () => {
     });
 
     it("should render participant count when provided", async () => {
-      render(
+      await render(
         <GameInfoCard game={mockGame} onClick={mockOnClick} locale="en" />,
       );
 
@@ -79,7 +79,7 @@ describe("GameInfoCard", () => {
         participantCount: undefined,
       };
 
-      const { container } = render(
+      const { container } = await render(
         <GameInfoCard
           game={gameWithoutParticipants}
           onClick={mockOnClick}
@@ -93,7 +93,7 @@ describe("GameInfoCard", () => {
     });
 
     it("should render expiration date when provided", async () => {
-      render(
+      await render(
         <GameInfoCard game={mockGame} onClick={mockOnClick} locale="en" />,
       );
 
@@ -107,7 +107,7 @@ describe("GameInfoCard", () => {
         expiresAt: null,
       };
 
-      const { container } = render(
+      const { container } = await render(
         <GameInfoCard
           game={gameWithoutExpiry}
           onClick={mockOnClick}
@@ -125,7 +125,7 @@ describe("GameInfoCard", () => {
 
   describe("interaction", () => {
     it("should call onClick handler when card is clicked", async () => {
-      render(
+      await render(
         <GameInfoCard game={mockGame} onClick={mockOnClick} locale="en" />,
       );
 
@@ -137,7 +137,7 @@ describe("GameInfoCard", () => {
     });
 
     it("should have hover effect styles", async () => {
-      const { container } = render(
+      const { container } = await render(
         <GameInfoCard game={mockGame} onClick={mockOnClick} locale="en" />,
       );
 
@@ -149,7 +149,7 @@ describe("GameInfoCard", () => {
 
   describe("locale handling", () => {
     it("should use Japanese locale for date formatting when locale is ja", async () => {
-      render(
+      await render(
         <GameInfoCard game={mockGame} onClick={mockOnClick} locale="ja" />,
       );
 
@@ -158,7 +158,7 @@ describe("GameInfoCard", () => {
     });
 
     it("should use English locale for date formatting when locale is en", async () => {
-      render(
+      await render(
         <GameInfoCard game={mockGame} onClick={mockOnClick} locale="en" />,
       );
 
@@ -169,7 +169,7 @@ describe("GameInfoCard", () => {
 
   describe("custom className", () => {
     it("should apply custom className to card", async () => {
-      const { container } = render(
+      const { container } = await render(
         <GameInfoCard
           game={mockGame}
           onClick={mockOnClick}

@@ -1,8 +1,7 @@
-import { page, userEvent } from "@vitest/browser/context";
 import { NextIntlClientProvider } from "next-intl";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { mockAuthGuard } from "@/test/helpers/auth-test-helpers";
 import enMessages from "../../../../messages/en.json";
 import jaMessages from "../../../../messages/ja.json";
 
@@ -45,8 +44,11 @@ vi.mock("@/lib/firebase/client", () => ({
   },
 }));
 
-// Mock AuthGuard to bypass authentication in tests
-mockAuthGuard();
+// Mock AuthGuard to bypass authentication in tests. Written here, not in a
+// shared helper: Vitest 5 only hoists vi.mock at the top level of a test file
+vi.mock("@/components/auth/AuthGuard", () => ({
+  AuthGuard: ({ children }: { children: React.ReactNode }) => children,
+}));
 
 afterAll(() => {
   // Restore the original fetch implementation
@@ -100,7 +102,7 @@ describe("CreateGamePage", () => {
 
   describe("with English locale", () => {
     it("renders the page title and form", async () => {
-      render(
+      await render(
         <NextIntlClientProvider locale="en" messages={enMessages}>
           <CreateGamePage />
         </NextIntlClientProvider>,
@@ -144,7 +146,7 @@ describe("CreateGamePage", () => {
     });
 
     it("validates title and theme on blur", async () => {
-      render(
+      await render(
         <NextIntlClientProvider locale="en" messages={enMessages}>
           <CreateGamePage />
         </NextIntlClientProvider>,
@@ -182,7 +184,7 @@ describe("CreateGamePage", () => {
     });
 
     it("shows validation errors when form is invalid", async () => {
-      render(
+      await render(
         <NextIntlClientProvider locale="en" messages={enMessages}>
           <CreateGamePage />
         </NextIntlClientProvider>,
@@ -217,7 +219,7 @@ describe("CreateGamePage", () => {
     });
 
     it("verifies generate button is disabled without title and theme", async () => {
-      render(
+      await render(
         <NextIntlClientProvider locale="en" messages={enMessages}>
           <CreateGamePage />
         </NextIntlClientProvider>,
@@ -234,7 +236,7 @@ describe("CreateGamePage", () => {
     });
 
     it("fills in title and theme and verifies form values", async () => {
-      render(
+      await render(
         <NextIntlClientProvider locale="en" messages={enMessages}>
           <CreateGamePage />
         </NextIntlClientProvider>,
@@ -302,7 +304,7 @@ describe("CreateGamePage", () => {
 
   describe("with Japanese locale", () => {
     it("renders the page title and form in Japanese", async () => {
-      render(
+      await render(
         <NextIntlClientProvider locale="ja" messages={jaMessages}>
           <CreateGamePage />
         </NextIntlClientProvider>,
@@ -346,7 +348,7 @@ describe("CreateGamePage", () => {
     });
 
     it("renders the page in Japanese with correct translations", async () => {
-      render(
+      await render(
         <NextIntlClientProvider locale="ja" messages={jaMessages}>
           <CreateGamePage />
         </NextIntlClientProvider>,

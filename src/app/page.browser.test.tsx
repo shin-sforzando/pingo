@@ -1,7 +1,7 @@
-import { page } from "@vitest/browser/context";
 import { NextIntlClientProvider } from "next-intl";
 import { ulid } from "ulid";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { AuthProvider } from "@/contexts/AuthContext";
 import type { User } from "@/types/schema";
@@ -250,7 +250,7 @@ describe("HomePage", () => {
     });
 
     it("renders the login/register form and how to play section", async () => {
-      render(
+      await render(
         <NextIntlClientProvider locale="en" messages={enMessages}>
           <AuthProvider>
             <HomePage />
@@ -281,7 +281,7 @@ describe("HomePage", () => {
     });
 
     it("renders all three sections in how to play", async () => {
-      render(
+      await render(
         <NextIntlClientProvider locale="en" messages={enMessages}>
           <AuthProvider>
             <HomePage />
@@ -317,7 +317,7 @@ describe("HomePage", () => {
     });
 
     it("renders all step titles in how to play", async () => {
-      render(
+      await render(
         <NextIntlClientProvider locale="en" messages={enMessages}>
           <AuthProvider>
             <HomePage />
@@ -405,7 +405,7 @@ describe("HomePage", () => {
     });
 
     it("renders all images with correct alt text", async () => {
-      render(
+      await render(
         <NextIntlClientProvider locale="en" messages={enMessages}>
           <AuthProvider>
             <HomePage />
@@ -493,7 +493,7 @@ describe("HomePage", () => {
     });
 
     it("switches between login and register tabs", async () => {
-      render(
+      await render(
         <NextIntlClientProvider locale="en" messages={enMessages}>
           <AuthProvider>
             <HomePage />
@@ -544,7 +544,7 @@ describe("HomePage", () => {
     });
 
     it("renders the game action buttons and how to play section", async () => {
-      render(
+      await render(
         <NextIntlClientProvider locale="en" messages={enMessages}>
           <AuthProvider>
             <HomePage />
@@ -574,7 +574,7 @@ describe("HomePage", () => {
     });
 
     it("has correct href attributes on game action buttons", async () => {
-      render(
+      await render(
         <NextIntlClientProvider locale="en" messages={enMessages}>
           <AuthProvider>
             <HomePage />
@@ -609,7 +609,7 @@ describe("HomePage", () => {
     });
 
     it("renders the login/register form and how to play section in Japanese", async () => {
-      render(
+      await render(
         <NextIntlClientProvider locale="ja" messages={jaMessages}>
           <AuthProvider>
             <HomePage />
@@ -663,7 +663,7 @@ describe("HomePage", () => {
     });
 
     it("renders the game action buttons and how to play section in Japanese", async () => {
-      render(
+      await render(
         <NextIntlClientProvider locale="ja" messages={jaMessages}>
           <AuthProvider>
             <HomePage />

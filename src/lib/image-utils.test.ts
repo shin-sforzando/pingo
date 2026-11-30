@@ -139,6 +139,18 @@ describe("image-utils", () => {
         throw new Error(`Unexpected createElement call with ${tagName}`);
       });
 
+      // processImage loads the file through `new Image()`, which jsdom 31 no
+      // longer routes through document.createElement
+      vi.stubGlobal(
+        "Image",
+        class {
+          constructor() {
+            // biome-ignore lint/correctness/noConstructorReturn: hand back the shared mock so the test can fire onload
+            return mockImage;
+          }
+        },
+      );
+
       // Mock URL methods
       vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:test");
       vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
@@ -146,6 +158,7 @@ describe("image-utils", () => {
 
     afterEach(() => {
       vi.restoreAllMocks();
+      vi.unstubAllGlobals();
     });
 
     it("should reject unsupported file types", async () => {

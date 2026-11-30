@@ -1,5 +1,8 @@
 # ---------------- Build Stage ----------------
-FROM node:lts-slim AS base
+# Pinned to a major instead of "lts": several dependencies require Node 22+
+# (jsdom 31 needs 22.22.2+, firebase 13 SDKs ask for 24.12+), and a moving
+# tag would change the build runtime without a commit
+FROM node:26-slim AS base
 
 # Define build arguments
 ARG FIREBASE_PROJECT_ID
@@ -49,7 +52,7 @@ RUN npm run build
 
 
 # ---------------- Production Stage ----------------
-FROM node:lts-slim AS production
+FROM node:26-slim AS production
 
 # Define build arguments for Firebase credentials in production stage
 ARG FIREBASE_PROJECT_ID
