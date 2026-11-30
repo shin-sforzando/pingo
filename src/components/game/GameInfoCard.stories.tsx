@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/nextjs";
 import { fn } from "storybook/test";
 import type { GameInfo } from "@/types/schema";
 import { GameInfoCard } from "./GameInfoCard";

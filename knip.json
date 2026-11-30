@@ -1,3 +1,0 @@
-{
-  "ignore": ["src/stories/example/*.{ts,tsx}"]
-}
