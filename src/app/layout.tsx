@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { CookieConsentBanner } from "@/components/analytics/CookieConsentBanner";
@@ -7,15 +8,43 @@ import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { AnimatedGridPattern } from "@/components/magicui/animated-grid-pattern";
 import { AuthProvider } from "@/contexts/AuthContext";
+import { BASE_URL } from "@/lib/constants";
 import "./globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Common");
+  const title = t("appName");
+  const description = t("description");
 
   return {
-    title: t("appName"),
-    description: t("description"),
+    // Built from the request instead of NEXT_PUBLIC_BASE_URL, which the
+    // production image sets to the container's localhost; og:image must be
+    // an absolute URL that crawlers can reach
+    metadataBase: await getRequestOrigin(),
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      siteName: title,
+      type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+    },
   };
+}
+
+async function getRequestOrigin(): Promise<URL> {
+  const headerList = await headers();
+  const host = headerList.get("x-forwarded-host") ?? headerList.get("host");
+  if (!host) return new URL(BASE_URL);
+  // Cloud Run terminates TLS in front of the container and reports the
+  // original scheme only through x-forwarded-proto
+  const protocol = headerList.get("x-forwarded-proto") ?? "https";
+  return new URL(`${protocol}://${host}`);
 }
 
 export default async function RootLayout({
