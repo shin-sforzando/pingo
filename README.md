@@ -129,11 +129,22 @@ gcloud auth application-default login --disable-quota-project
 
 ##### Google Cloud Storage (GCS) CORS Configuration
 
-To allow the browser (running on `localhost:3100` or the deployed app URL) to directly upload files to the GCS bucket (`gcs-pingo`), you need to configure CORS (Cross-Origin Resource Sharing) on the bucket.
+The browser uploads photos directly to the GCS bucket (`pingo-456817-images`) with signed URLs, so the bucket must allow the app's origins through CORS (Cross-Origin Resource Sharing).
+The allowed origins are kept in [`cors.json`](cors.json): local development (`localhost:3100`), Storybook (`localhost:6006`), the local Docker container (`localhost:8080`), and the deployed app URLs.
+
+`cors.json` is not applied automatically. After editing it, apply it to the bucket and check the result:
 
 ```shell
-gsutil cors set gcs-pingo-cors-config.json gs://gcs-pingo
+# Apply cors.json to the bucket
+gcloud storage buckets update gs://pingo-456817-images --cors-file=cors.json --project=pingo-456817
+
+# Show the CORS configuration now in effect
+gcloud storage buckets describe gs://pingo-456817-images --project=pingo-456817 --format="json(cors_config)"
 ```
+
+> [!NOTE]
+> If `gcloud storage` crashes with `module 'ssl' has no attribute 'PROTOCOL_TLSv1'`, gcloud is running on a Python version it does not support yet.
+> Point it to an older Python, e.g. `export CLOUDSDK_PYTHON=/opt/homebrew/bin/python3.11`.
 
 #### Firebase
 
