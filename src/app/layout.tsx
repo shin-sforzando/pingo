@@ -9,6 +9,7 @@ import { Header } from "@/components/layout/Header";
 import { AnimatedGridPattern } from "@/components/magicui/animated-grid-pattern";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { BASE_URL } from "@/lib/constants";
+import { resolveRequestOrigin } from "@/lib/request-origin";
 import "./globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -20,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
     // Built from the request instead of NEXT_PUBLIC_BASE_URL, which the
     // production image sets to the container's localhost; og:image must be
     // an absolute URL that crawlers can reach
-    metadataBase: await getRequestOrigin(),
+    metadataBase: resolveRequestOrigin(await headers(), BASE_URL),
     title,
     description,
     openGraph: {
@@ -35,28 +36,6 @@ export async function generateMetadata(): Promise<Metadata> {
       description,
     },
   };
-}
-
-async function getRequestOrigin(): Promise<URL> {
-  const headerList = await headers();
-  // Proxies may append values ("https,http"); the first one is the client-facing hop
-  const firstValue = (name: string) =>
-    headerList.get(name)?.split(",")[0]?.trim() || undefined;
-
-  const host = firstValue("x-forwarded-host") ?? firstValue("host");
-  // Cloud Run terminates TLS in front of the container and reports the
-  // original scheme only through x-forwarded-proto
-  const protocol =
-    firstValue("x-forwarded-proto") === "http" ? "http" : "https";
-  if (!host) return new URL(BASE_URL);
-
-  // This runs for every page in the root layout, so a malformed header must
-  // degrade the preview URL instead of failing the whole page with a 500
-  try {
-    return new URL(`${protocol}://${host}`);
-  } catch {
-    return new URL(BASE_URL);
-  }
 }
 
 export default async function RootLayout({
