@@ -549,7 +549,7 @@ export default function CreateGamePage() {
                               today.setHours(0, 0, 0, 0); // Start of today
                               return date < today || date > maxExpiresAt; // Issue #157
                             }}
-                            initialFocus
+                            autoFocus
                           />
                         </PopoverContent>
                       </Popover>
