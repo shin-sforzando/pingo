@@ -10,7 +10,10 @@ import {
   AdminGameService,
   AdminPlayerBoardService,
 } from "@/lib/firebase/admin-collections";
-import { GEMINI_MODEL, GEMINI_THINKING_CONFIG } from "@/lib/gemini-config";
+import {
+  GEMINI_IMAGE_MODEL,
+  GEMINI_THINKING_CONFIG,
+} from "@/lib/gemini-config";
 import { logger } from "@/lib/logger";
 import type { ApiResponse } from "@/types/common";
 import { AcceptanceStatus } from "@/types/common";
@@ -49,8 +52,19 @@ const responseSchema = {
     acceptanceStatus: {
       type: Type.STRING,
       description: "Final acceptance status",
+      enum: Object.values(AcceptanceStatus),
     },
   },
+  // analysisResultSchema rejects a response without these, and Gemini omits
+  // optional fields now and then (seen with confidence), which became a 500.
+  // matchedCellId is listed too so the model states "no match" as null
+  required: [
+    "matchedCellId",
+    "confidence",
+    "critique_ja",
+    "critique_en",
+    "acceptanceStatus",
+  ],
 };
 
 // Initialize Gemini AI
@@ -289,7 +303,7 @@ export async function POST(
 
     // Analyze image with Gemini using structured output
     const result = await model({
-      model: GEMINI_MODEL,
+      model: GEMINI_IMAGE_MODEL,
       contents: [
         prompt,
         {

@@ -3,7 +3,10 @@ import { type NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { adminAuth } from "@/lib/firebase/admin";
 import { AdminGameService } from "@/lib/firebase/admin-collections";
-import { GEMINI_MODEL, GEMINI_THINKING_CONFIG } from "@/lib/gemini-config";
+import {
+  GEMINI_IMAGE_MODEL,
+  GEMINI_THINKING_CONFIG,
+} from "@/lib/gemini-config";
 import { logger } from "@/lib/logger";
 import type { ApiResponse } from "@/types/common";
 
@@ -156,7 +159,7 @@ Respond as JSON with either:
 - {"error": "Reason why the image is inappropriate"} if the image is not safe`;
 
     const appropriatenessResult = await model({
-      model: GEMINI_MODEL,
+      model: GEMINI_IMAGE_MODEL,
       contents: [
         appropriatenessPrompt,
         {
