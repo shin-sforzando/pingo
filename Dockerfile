@@ -1,7 +1,7 @@
 # ---------------- Build Stage ----------------
-# Pinned to a major instead of "lts": several dependencies require Node 22+
-# (jsdom 31 needs 22.22.2+, firebase 13 SDKs ask for 24.12+), and a moving
-# tag would change the build runtime without a commit
+# Pinned to a major instead of "lts": a moving tag changes the build runtime
+# without a commit, and dependencies now set Node minimums (jsdom 31 needs
+# 22.22.2+). Keep in step with .nvmrc, which pins local development
 FROM node:26-slim AS base
 
 # Define build arguments
