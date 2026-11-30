@@ -76,7 +76,9 @@ export async function submitImage(
   // Steps 3 and 4 run in parallel: each is a Gemini call of a few seconds, and
   // running them in sequence doubled the wait. Analyze only reads the game, so
   // starting it before the appropriateness check passes changes no state; its
-  // result is used only after the check passes
+  // result is used only after the check passes. The cost of an analysis whose
+  // check then fails is accepted: aborting the fetch would only drop the
+  // client side, as the server finishes its Gemini call regardless
   const analyzeRequest = fetch(
     `/api/game/${submissionData.gameId}/submission/analyze`,
     {

@@ -1,9 +1,11 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ImageRejectedError } from "@/types/errors";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { GeminiAnalysisError, ImageRejectedError } from "@/types/errors";
 import type { ImageSubmissionData, ProcessedImage } from "@/types/schema";
 import { submitImage } from "./image-upload";
 
 const GAME_ID = "ABC123";
+const SUBMISSION_URL = `/api/game/${GAME_ID}/submission`;
+const ANALYZE_URL = `/api/game/${GAME_ID}/submission/analyze`;
 
 const submissionData: ImageSubmissionData = {
   gameId: GAME_ID,
@@ -36,7 +38,13 @@ const analysis = {
  * Route fetch by URL. The check response is held until released, so a test
  * can observe what has been requested while the check is still in flight.
  */
-function mockFetch(checkBody: unknown) {
+function mockFetch({
+  check = () => json({ data: { appropriate: true } }),
+  analyze = () => json({ data: analysis }),
+}: {
+  check?: () => Response;
+  analyze?: () => Response | Promise<Response>;
+} = {}) {
   let releaseCheck: () => void = () => {};
   const checkGate = new Promise<void>((resolve) => {
     releaseCheck = resolve;
@@ -54,12 +62,10 @@ function mockFetch(checkBody: unknown) {
     if (url === "https://storage.example/upload") return new Response(null);
     if (url === "/api/image/check") {
       await checkGate;
-      return json({ data: checkBody });
+      return check();
     }
-    if (url === `/api/game/${GAME_ID}/submission/analyze`) {
-      return json({ data: analysis });
-    }
-    if (url === `/api/game/${GAME_ID}/submission`) {
+    if (url === ANALYZE_URL) return analyze();
+    if (url === SUBMISSION_URL) {
       return json({
         data: {
           newlyCompletedLines: 0,
@@ -71,50 +77,99 @@ function mockFetch(checkBody: unknown) {
     throw new Error(`Unexpected fetch: ${url}`);
   });
 
-  vi.stubGlobal("fetch", fetchMock);
+  // Wrapped in an async function so callers get a fresh promise: vi.fn
+  // attaches handlers to the promises it returns (to record settled results),
+  // which would hide an unhandled rejection from the leak test
+  vi.stubGlobal("fetch", async (input: RequestInfo | URL) => fetchMock(input));
   const calledUrls = () => fetchMock.mock.calls.map(([input]) => String(input));
   return { releaseCheck, calledUrls };
 }
 
 describe("submitImage", () => {
-  beforeEach(() => {
-    vi.unstubAllGlobals();
-  });
-
   afterEach(() => {
     vi.unstubAllGlobals();
   });
 
   it("starts the analysis without waiting for the appropriateness check", async () => {
-    const { releaseCheck, calledUrls } = mockFetch({ appropriate: true });
+    const { releaseCheck, calledUrls } = mockFetch();
 
     const result = submitImage(processedImage, submissionData, "token");
 
     // Both Gemini-backed requests must be in flight while the check is held
     await vi.waitFor(() => {
       expect(calledUrls()).toContain("/api/image/check");
-      expect(calledUrls()).toContain(`/api/game/${GAME_ID}/submission/analyze`);
+      expect(calledUrls()).toContain(ANALYZE_URL);
     });
-    expect(calledUrls()).not.toContain(`/api/game/${GAME_ID}/submission`);
+    expect(calledUrls()).not.toContain(SUBMISSION_URL);
 
     releaseCheck();
     await expect(result).resolves.toMatchObject({
       matchedCellId: "cell_0",
       acceptanceStatus: "accepted",
     });
-    expect(calledUrls()).toContain(`/api/game/${GAME_ID}/submission`);
+    expect(calledUrls()).toContain(SUBMISSION_URL);
   });
 
   it("discards the analysis and records nothing when the image is rejected", async () => {
     const { releaseCheck, calledUrls } = mockFetch({
-      appropriate: false,
-      reason: "Not suitable",
+      check: () =>
+        json({ data: { appropriate: false, reason: "Not suitable" } }),
     });
 
     const result = submitImage(processedImage, submissionData, "token");
     releaseCheck();
 
     await expect(result).rejects.toBeInstanceOf(ImageRejectedError);
-    expect(calledUrls()).not.toContain(`/api/game/${GAME_ID}/submission`);
+    expect(calledUrls()).not.toContain(SUBMISSION_URL);
+  });
+
+  it("records nothing when the check itself fails", async () => {
+    const { releaseCheck, calledUrls } = mockFetch({
+      check: () => json({ error: { message: "Gemini API error" } }, 500),
+    });
+
+    const result = submitImage(processedImage, submissionData, "token");
+    releaseCheck();
+
+    await expect(result).rejects.toBeInstanceOf(GeminiAnalysisError);
+    expect(calledUrls()).not.toContain(SUBMISSION_URL);
+  });
+
+  it("reports an analysis that failed while the check was still pending", async () => {
+    const { releaseCheck, calledUrls } = mockFetch({
+      analyze: () => json({ error: { message: "Rate limit exceeded" } }, 429),
+    });
+
+    const result = submitImage(processedImage, submissionData, "token");
+    // Let the analysis fail first, then pass the check
+    await vi.waitFor(() => expect(calledUrls()).toContain(ANALYZE_URL));
+    releaseCheck();
+
+    await expect(result).rejects.toMatchObject({
+      name: "GeminiAnalysisError",
+      errorType: "rate_limit",
+    });
+    expect(calledUrls()).not.toContain(SUBMISSION_URL);
+  });
+
+  it("does not leak an unhandled rejection when the check fails first", async () => {
+    const unhandled = vi.fn();
+    process.on("unhandledRejection", unhandled);
+    try {
+      const { releaseCheck } = mockFetch({
+        check: () => json({ error: { message: "Internal error" } }, 500),
+        analyze: () => Promise.reject(new TypeError("Failed to fetch")),
+      });
+
+      const result = submitImage(processedImage, submissionData, "token");
+      releaseCheck();
+      await expect(result).rejects.toBeInstanceOf(GeminiAnalysisError);
+
+      // Unhandled rejections are reported after the microtask queue drains
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(unhandled).not.toHaveBeenCalled();
+    } finally {
+      process.off("unhandledRejection", unhandled);
+    }
   });
 });
