@@ -8,7 +8,11 @@ interface CheckIssue {
   reason: string;
 }
 
-describe("subjects/check API", () => {
+// These tests call the live Gemini API, whose answers vary between runs.
+// Retries absorb that noise at the cost of hiding a model that fails only
+// sometimes; the pass/fail decision itself is covered deterministically in
+// src/lib/subject-check.test.ts
+describe("subjects/check API", { retry: 2 }, () => {
   // Skip all tests if GEMINI_API_KEY is not available
   beforeAll(() => {
     if (!process.env.GEMINI_API_KEY) {
@@ -367,7 +371,9 @@ describe("subjects/check API", () => {
     const req = createApiRequest("/api/subjects/check", "POST", {
       subjects: [
         "赤い自転車",
-        "赤いバイク",
+        // Not "バイク": in Japanese it usually means a motorcycle, so a model
+        // correctly treats it as a different subject from a bicycle
+        "赤いチャリ",
         "緑の公園のベンチ",
         "公園のベンチ",
         "白い教会の尖塔",
@@ -385,7 +391,7 @@ describe("subjects/check API", () => {
 
     // At least one of the duplicates should be detected
     const duplicates = [
-      ["赤い自転車", "赤いバイク"],
+      ["赤い自転車", "赤いチャリ"],
       ["緑の公園のベンチ", "公園のベンチ"],
     ];
 

@@ -1,9 +1,9 @@
 import { GoogleGenAI, Type } from "@google/genai";
 import { type NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { GEMINI_MODEL, GEMINI_THINKING_BUDGET } from "@/lib/constants";
 import { adminAuth } from "@/lib/firebase/admin";
 import { AdminGameService } from "@/lib/firebase/admin-collections";
+import { GEMINI_MODEL, GEMINI_THINKING_CONFIG } from "@/lib/gemini-config";
 import { logger } from "@/lib/logger";
 import type { ApiResponse } from "@/types/common";
 
@@ -169,9 +169,7 @@ Respond as JSON with either:
       config: {
         responseMimeType: "application/json",
         responseSchema: appropriatenessResponseSchema,
-        thinkingConfig: {
-          thinkingBudget: GEMINI_THINKING_BUDGET,
-        },
+        thinkingConfig: GEMINI_THINKING_CONFIG,
       },
     });
 

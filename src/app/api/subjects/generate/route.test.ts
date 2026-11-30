@@ -2,7 +2,11 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { createApiRequest } from "@/test/helpers/api-test-helpers";
 import { POST } from "./route";
 
-describe("subjects/generate API", () => {
+// These tests call the live Gemini API, whose answers vary between runs.
+// Retries absorb that noise at the cost of hiding a model that fails only
+// sometimes; the pass/fail decision itself is covered deterministically in
+// src/lib/subject-check.test.ts
+describe("subjects/generate API", { retry: 2 }, () => {
   // Skip all tests if GEMINI_API_KEY is not available
   beforeAll(() => {
     if (!process.env.GEMINI_API_KEY) {

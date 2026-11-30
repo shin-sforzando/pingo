@@ -2,7 +2,7 @@ import { GoogleGenAI, Type } from "@google/genai";
 import { type NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import type { Locale } from "@/i18n/config";
-import { GEMINI_MODEL, GEMINI_THINKING_BUDGET } from "@/lib/constants";
+import { GEMINI_MODEL, GEMINI_THINKING_CONFIG } from "@/lib/gemini-config";
 import { logger } from "@/lib/logger";
 import { getUserLocale } from "@/services/locale";
 
@@ -104,9 +104,7 @@ export async function POST(request: NextRequest) {
       config: {
         responseMimeType: "application/json",
         responseSchema,
-        thinkingConfig: {
-          thinkingBudget: GEMINI_THINKING_BUDGET,
-        },
+        thinkingConfig: GEMINI_THINKING_CONFIG,
       },
     });
 
