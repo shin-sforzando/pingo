@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { CookieConsentBanner } from "@/components/analytics/CookieConsentBanner";
@@ -7,14 +8,33 @@ import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { AnimatedGridPattern } from "@/components/magicui/animated-grid-pattern";
 import { AuthProvider } from "@/contexts/AuthContext";
+import { BASE_URL } from "@/lib/constants";
+import { resolveRequestOrigin } from "@/lib/request-origin";
 import "./globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Common");
+  const title = t("appName");
+  const description = t("description");
 
   return {
-    title: t("appName"),
-    description: t("description"),
+    // Built from the request instead of NEXT_PUBLIC_BASE_URL, which the
+    // production image sets to the container's localhost; og:image must be
+    // an absolute URL that crawlers can reach
+    metadataBase: resolveRequestOrigin(await headers(), BASE_URL),
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      siteName: title,
+      type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+    },
   };
 }
 

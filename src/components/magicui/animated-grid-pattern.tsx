@@ -110,6 +110,9 @@ export function AnimatedGridPattern({
     };
   }, []);
 
+  // No <title> on purpose: this SVG is decorative (aria-hidden), and Next.js
+  // streams the document <title> after the body, so link-preview crawlers
+  // picked an SVG title here as the page title
   return (
     <svg
       ref={containerRef}
@@ -120,7 +123,6 @@ export function AnimatedGridPattern({
       )}
       {...props}
     >
-      <title>Animated Grid Pattern</title>
       <defs>
         <pattern
           id={id}
@@ -138,8 +140,7 @@ export function AnimatedGridPattern({
         </pattern>
       </defs>
       <rect width="100%" height="100%" fill={`url(#${id})`} />
-      <svg x={x} y={y} className="overflow-visible">
-        <title>Animated Grid Squares</title>
+      <svg x={x} y={y} className="overflow-visible" aria-hidden="true">
         {squares.map(({ pos: [x, y], id }) => (
           <motion.rect
             initial={{ opacity: 0 }}
