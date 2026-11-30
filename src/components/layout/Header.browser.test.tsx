@@ -1,6 +1,6 @@
-import { page } from "@vitest/browser/context";
 import { NextIntlClientProvider } from "next-intl";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import enMessages from "../../../messages/en.json";
 import jaMessages from "../../../messages/ja.json";
@@ -74,7 +74,7 @@ describe("Header", () => {
     });
 
     it("displays the app name", async () => {
-      render(
+      await render(
         <NextIntlClientProvider locale="ja" messages={jaMessages}>
           <Header />
         </NextIntlClientProvider>,
@@ -88,7 +88,7 @@ describe("Header", () => {
     });
 
     it("displays the LanguageSwitcher", async () => {
-      render(
+      await render(
         <NextIntlClientProvider locale="ja" messages={jaMessages}>
           <Header />
         </NextIntlClientProvider>,
@@ -99,7 +99,7 @@ describe("Header", () => {
     });
 
     it("does not display the NotificationIcon and UserMenu", async () => {
-      render(
+      await render(
         <NextIntlClientProvider locale="ja" messages={jaMessages}>
           <Header />
         </NextIntlClientProvider>,
@@ -133,7 +133,7 @@ describe("Header", () => {
     });
 
     it("displays the app name", async () => {
-      render(
+      await render(
         <NextIntlClientProvider locale="ja" messages={jaMessages}>
           <Header />
         </NextIntlClientProvider>,
@@ -147,7 +147,7 @@ describe("Header", () => {
     });
 
     it("does not display the LanguageSwitcher", async () => {
-      render(
+      await render(
         <NextIntlClientProvider locale="ja" messages={jaMessages}>
           <Header />
         </NextIntlClientProvider>,
@@ -160,7 +160,7 @@ describe("Header", () => {
     });
 
     it("displays the NotificationIcon and UserMenu", async () => {
-      render(
+      await render(
         <NextIntlClientProvider locale="ja" messages={jaMessages}>
           <Header />
         </NextIntlClientProvider>,
@@ -174,7 +174,7 @@ describe("Header", () => {
     });
 
     it("passes hasUnreadNotifications prop to NotificationIcon", async () => {
-      render(
+      await render(
         <NextIntlClientProvider locale="ja" messages={jaMessages}>
           <Header />
         </NextIntlClientProvider>,
@@ -197,7 +197,7 @@ describe("Header", () => {
     });
 
     it("displays the app name in English", async () => {
-      render(
+      await render(
         <NextIntlClientProvider locale="en" messages={enMessages}>
           <Header />
         </NextIntlClientProvider>,

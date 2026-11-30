@@ -1,5 +1,5 @@
-import { page } from "@vitest/browser/context";
 import { beforeEach, describe, expect, it } from "vitest";
+import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { TermsPageContent } from "./content";
 
@@ -9,7 +9,7 @@ describe("TermsPage", () => {
   });
 
   it("renders the page with both Japanese and English headings", async () => {
-    render(<TermsPageContent />);
+    await render(<TermsPageContent />);
 
     // Check for main headings
     await expect
@@ -22,7 +22,7 @@ describe("TermsPage", () => {
 
   describe("Japanese section", () => {
     it("renders Japanese table of contents with navigation", async () => {
-      render(<TermsPageContent />);
+      await render(<TermsPageContent />);
 
       // Check for Japanese TOC with aria-label
       const jaNav = page.getByRole("navigation", { name: "目次" });
@@ -45,7 +45,7 @@ describe("TermsPage", () => {
     });
 
     it("renders all 13 Japanese article headings", async () => {
-      render(<TermsPageContent />);
+      await render(<TermsPageContent />);
 
       // Verify key articles exist by their heading text
       await expect
@@ -110,7 +110,7 @@ describe("TermsPage", () => {
     });
 
     it("has semantic HTML with lang attribute", async () => {
-      render(<TermsPageContent />);
+      await render(<TermsPageContent />);
 
       // Check for Japanese section with data-testid
       const jaSection = page.getByTestId("japanese-terms-section");
@@ -120,7 +120,7 @@ describe("TermsPage", () => {
 
   describe("English section", () => {
     it("renders English table of contents with navigation", async () => {
-      render(<TermsPageContent />);
+      await render(<TermsPageContent />);
 
       // Check for English TOC with aria-label
       const enNav = page.getByRole("navigation", { name: "Table of Contents" });
@@ -145,7 +145,7 @@ describe("TermsPage", () => {
     });
 
     it("renders all 13 English article headings", async () => {
-      render(<TermsPageContent />);
+      await render(<TermsPageContent />);
 
       // Verify key articles exist by their heading text
       await expect
@@ -226,7 +226,7 @@ describe("TermsPage", () => {
     });
 
     it("has semantic HTML with lang attribute", async () => {
-      render(<TermsPageContent />);
+      await render(<TermsPageContent />);
 
       // Check for English section with data-testid
       const enSection = page.getByTestId("english-terms-section");
@@ -236,7 +236,7 @@ describe("TermsPage", () => {
 
   describe("Table of Contents functionality", () => {
     it("TOC links have correct href attributes for Japanese articles", async () => {
-      render(<TermsPageContent />);
+      await render(<TermsPageContent />);
 
       // Open the Japanese TOC details element
       const jaNav = page.getByRole("navigation", { name: "目次" });
@@ -255,7 +255,7 @@ describe("TermsPage", () => {
     });
 
     it("TOC links have correct href attributes for English articles", async () => {
-      render(<TermsPageContent />);
+      await render(<TermsPageContent />);
 
       // Open the English TOC details element
       const enNav = page.getByRole("navigation", { name: "Table of Contents" });
@@ -280,7 +280,7 @@ describe("TermsPage", () => {
 
   describe("Semantic HTML structure", () => {
     it("uses navigation elements for TOCs", async () => {
-      render(<TermsPageContent />);
+      await render(<TermsPageContent />);
 
       // Check for navigation elements (2 TOCs: Japanese and English)
       const navElements = await page.getByRole("navigation").all();
@@ -288,7 +288,7 @@ describe("TermsPage", () => {
     });
 
     it("renders company information in footer", async () => {
-      render(<TermsPageContent />);
+      await render(<TermsPageContent />);
 
       // Check for company name and effective date in footer (using more specific selectors)
       await expect

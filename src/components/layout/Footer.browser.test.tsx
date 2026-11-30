@@ -1,7 +1,7 @@
-import { page } from "@vitest/browser/context";
 import { NextIntlClientProvider } from "next-intl";
 import type React from "react";
 import { describe, expect, it, vi } from "vitest";
+import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import enMessages from "../../../messages/en.json";
 import jaMessages from "../../../messages/ja.json";
@@ -67,7 +67,7 @@ describe("Footer", () => {
 
   describe("with Japanese locale", () => {
     it("displays the copyright notice with fixed year (2025)", async () => {
-      render(
+      await render(
         <NextIntlClientProvider locale="ja" messages={jaMessages}>
           <Footer />
         </NextIntlClientProvider>,
@@ -80,7 +80,7 @@ describe("Footer", () => {
     });
 
     it("displays the terms of service link", async () => {
-      render(
+      await render(
         <NextIntlClientProvider locale="ja" messages={jaMessages}>
           <Footer />
         </NextIntlClientProvider>,
@@ -94,7 +94,7 @@ describe("Footer", () => {
     });
 
     it("displays the Hacking Papa image with link", async () => {
-      render(
+      await render(
         <NextIntlClientProvider locale="ja" messages={jaMessages}>
           <Footer />
         </NextIntlClientProvider>,
@@ -122,7 +122,7 @@ describe("Footer", () => {
 
   describe("with English locale", () => {
     it("displays the copyright notice with fixed year (2025)", async () => {
-      render(
+      await render(
         <NextIntlClientProvider locale="en" messages={enMessages}>
           <Footer />
         </NextIntlClientProvider>,
@@ -135,7 +135,7 @@ describe("Footer", () => {
     });
 
     it("displays the terms of service link", async () => {
-      render(
+      await render(
         <NextIntlClientProvider locale="en" messages={enMessages}>
           <Footer />
         </NextIntlClientProvider>,

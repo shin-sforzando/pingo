@@ -1,4 +1,5 @@
 import react from "@vitejs/plugin-react";
+import { playwright } from "@vitest/browser-playwright";
 import tsconfigPaths from "vite-tsconfig-paths";
 import { coverageConfigDefaults, defineConfig } from "vitest/config";
 
@@ -51,7 +52,7 @@ export default defineConfig({
           browser: {
             enabled: true,
             headless: false,
-            provider: "playwright",
+            provider: playwright(),
             instances: [{ browser: "webkit" }],
           },
           setupFiles: ["./vitest.browser.setup.ts"],

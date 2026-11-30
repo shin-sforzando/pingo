@@ -1,6 +1,6 @@
-import { page } from "@vitest/browser/context";
 import { NextIntlClientProvider } from "next-intl";
 import { describe, expect, it } from "vitest";
+import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { AcceptanceStatus } from "@/types/common";
 import enMessages from "../../../messages/en.json";
@@ -27,7 +27,7 @@ describe("SubmissionResult", () => {
 
   describe("with Japanese locale", () => {
     it("renders the component with basic props", async () => {
-      renderWithIntl(<SubmissionResult {...defaultProps} />, "ja");
+      await renderWithIntl(<SubmissionResult {...defaultProps} />, "ja");
 
       await expect
         .element(page.getByText(jaMessages.Game.SubmissionResult.title))
@@ -45,7 +45,7 @@ describe("SubmissionResult", () => {
     });
 
     it("displays confidence percentage correctly", async () => {
-      renderWithIntl(<SubmissionResult {...defaultProps} />, "ja");
+      await renderWithIntl(<SubmissionResult {...defaultProps} />, "ja");
 
       const expectedText = jaMessages.Game.SubmissionResult.confidence
         .replace("{confidence}", "85")
@@ -54,7 +54,7 @@ describe("SubmissionResult", () => {
     });
 
     it("shows matched cell info when accepted", async () => {
-      renderWithIntl(
+      await renderWithIntl(
         <SubmissionResult
           {...defaultProps}
           acceptanceStatus={AcceptanceStatus.ACCEPTED}
@@ -63,14 +63,19 @@ describe("SubmissionResult", () => {
         "ja",
       );
 
+      // getByText matches the whole text since Vitest 4, and the label and
+      // subject render as one text: "<label>: <subject>"
       await expect
-        .element(page.getByText(jaMessages.Game.SubmissionResult.matchedCell))
+        .element(
+          page.getByText(
+            `${jaMessages.Game.SubmissionResult.matchedCell}: りんご`,
+          ),
+        )
         .toBeVisible();
-      await expect.element(page.getByText("りんご")).toBeVisible();
     });
 
     it("does not show matched cell info when not accepted", async () => {
-      renderWithIntl(
+      await renderWithIntl(
         <SubmissionResult
           {...defaultProps}
           acceptanceStatus={AcceptanceStatus.NO_MATCH}
@@ -86,7 +91,7 @@ describe("SubmissionResult", () => {
     });
 
     it("displays correct status for no_match", async () => {
-      renderWithIntl(
+      await renderWithIntl(
         <SubmissionResult
           {...defaultProps}
           acceptanceStatus={AcceptanceStatus.NO_MATCH}
@@ -102,7 +107,7 @@ describe("SubmissionResult", () => {
     });
 
     it("displays correct status for inappropriate_content", async () => {
-      renderWithIntl(
+      await renderWithIntl(
         <SubmissionResult
           {...defaultProps}
           acceptanceStatus={AcceptanceStatus.INAPPROPRIATE_CONTENT}
@@ -120,7 +125,7 @@ describe("SubmissionResult", () => {
     });
 
     it("displays threshold note correctly", async () => {
-      renderWithIntl(
+      await renderWithIntl(
         <SubmissionResult {...defaultProps} confidenceThreshold={0.8} />,
         "ja",
       );
@@ -136,7 +141,7 @@ describe("SubmissionResult", () => {
 
   describe("with English locale", () => {
     it("renders the component with basic props", async () => {
-      renderWithIntl(<SubmissionResult {...defaultProps} />, "en");
+      await renderWithIntl(<SubmissionResult {...defaultProps} />, "en");
 
       await expect
         .element(page.getByText(enMessages.Game.SubmissionResult.title))
@@ -152,7 +157,7 @@ describe("SubmissionResult", () => {
     });
 
     it("displays confidence percentage correctly", async () => {
-      renderWithIntl(<SubmissionResult {...defaultProps} />, "en");
+      await renderWithIntl(<SubmissionResult {...defaultProps} />, "en");
 
       const expectedText = enMessages.Game.SubmissionResult.confidence
         .replace("{confidence}", "85")
@@ -161,7 +166,7 @@ describe("SubmissionResult", () => {
     });
 
     it("shows matched cell info when accepted", async () => {
-      renderWithIntl(
+      await renderWithIntl(
         <SubmissionResult
           {...defaultProps}
           acceptanceStatus={AcceptanceStatus.ACCEPTED}
@@ -170,14 +175,19 @@ describe("SubmissionResult", () => {
         "en",
       );
 
+      // getByText matches the whole text since Vitest 4, and the label and
+      // subject render as one text: "<label>: <subject>"
       await expect
-        .element(page.getByText(enMessages.Game.SubmissionResult.matchedCell))
+        .element(
+          page.getByText(
+            `${enMessages.Game.SubmissionResult.matchedCell}: Apple`,
+          ),
+        )
         .toBeVisible();
-      await expect.element(page.getByText("Apple")).toBeVisible();
     });
 
     it("does not show matched cell info when not accepted", async () => {
-      renderWithIntl(
+      await renderWithIntl(
         <SubmissionResult
           {...defaultProps}
           acceptanceStatus={AcceptanceStatus.NO_MATCH}
@@ -193,7 +203,7 @@ describe("SubmissionResult", () => {
     });
 
     it("displays correct status for no_match", async () => {
-      renderWithIntl(
+      await renderWithIntl(
         <SubmissionResult
           {...defaultProps}
           acceptanceStatus={AcceptanceStatus.NO_MATCH}
@@ -209,7 +219,7 @@ describe("SubmissionResult", () => {
     });
 
     it("displays correct status for inappropriate_content", async () => {
-      renderWithIntl(
+      await renderWithIntl(
         <SubmissionResult
           {...defaultProps}
           acceptanceStatus={AcceptanceStatus.INAPPROPRIATE_CONTENT}
@@ -227,7 +237,7 @@ describe("SubmissionResult", () => {
     });
 
     it("displays threshold note correctly", async () => {
-      renderWithIntl(
+      await renderWithIntl(
         <SubmissionResult {...defaultProps} confidenceThreshold={0.8} />,
         "en",
       );
@@ -243,7 +253,7 @@ describe("SubmissionResult", () => {
 
   describe("common functionality", () => {
     it("applies custom className", async () => {
-      const { container } = renderWithIntl(
+      const { container } = await renderWithIntl(
         <SubmissionResult {...defaultProps} className="custom-class" />,
         "en",
       );
@@ -254,7 +264,7 @@ describe("SubmissionResult", () => {
     });
 
     it("handles edge case with 0% confidence", async () => {
-      renderWithIntl(
+      await renderWithIntl(
         <SubmissionResult {...defaultProps} confidence={0} />,
         "en",
       );
@@ -266,7 +276,7 @@ describe("SubmissionResult", () => {
     });
 
     it("handles edge case with 100% confidence", async () => {
-      renderWithIntl(
+      await renderWithIntl(
         <SubmissionResult {...defaultProps} confidence={1} />,
         "en",
       );
@@ -278,7 +288,7 @@ describe("SubmissionResult", () => {
     });
 
     it("rounds confidence percentage correctly", async () => {
-      renderWithIntl(
+      await renderWithIntl(
         <SubmissionResult {...defaultProps} confidence={0.856} />,
         "en",
       );

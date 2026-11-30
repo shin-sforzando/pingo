@@ -26,11 +26,13 @@ vi.mock("@google/genai", async (importOriginal) => {
   const actual = (await importOriginal()) as Record<string, unknown>;
   return {
     ...actual,
-    GoogleGenAI: vi.fn().mockImplementation(() => ({
-      models: {
-        generateContent: mockGenerateContent,
+    // A class, not an arrow function: Vitest 4+ mocks called with `new` need
+    // a constructible implementation (Biome rewrites a plain function to an arrow)
+    GoogleGenAI: vi.fn(
+      class {
+        models = { generateContent: mockGenerateContent };
       },
-    })),
+    ),
   };
 });
 

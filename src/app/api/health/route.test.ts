@@ -34,13 +34,16 @@ describe("/api/health endpoint", () => {
     vi.stubEnv("NODE_ENV", mockEnv);
     vi.spyOn(process, "resourceUsage").mockReturnValue(mockResourceUsage);
     vi.spyOn(process, "uptime").mockReturnValue(mockUptime);
-    vi.spyOn(global, "Date").mockImplementation(() => mockDate as Date);
+    // Fake only Date: spying on the Date constructor with an arrow function
+    // breaks `new Date()` under Vitest 4+
+    vi.useFakeTimers({ toFake: ["Date"], now: mockDate });
     vi.spyOn(console, "error").mockImplementation(() => {});
   });
 
   // Reset mocks after each test
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.useRealTimers();
   });
 
   it("should return 200 status code and health information when successful", async () => {

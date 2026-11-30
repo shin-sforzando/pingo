@@ -1,6 +1,6 @@
-import { page, userEvent } from "@vitest/browser/context";
 import { NextIntlClientProvider } from "next-intl";
 import { describe, expect, it, vi } from "vitest";
+import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import enMessages from "../../../messages/en.json";
 import jaMessages from "../../../messages/ja.json";
@@ -28,7 +28,7 @@ describe("LanguageSwitcher", () => {
 
   describe("with Japanese locale", () => {
     it(`displays '${jaMessages.Common.toLanguage}' as the language option`, async () => {
-      render(
+      await render(
         <NextIntlClientProvider locale="ja" messages={jaMessages}>
           <LanguageSwitcher />
         </NextIntlClientProvider>,
@@ -41,7 +41,7 @@ describe("LanguageSwitcher", () => {
     });
 
     it("calls setUserLocale with 'en' when clicked", async () => {
-      render(
+      await render(
         <NextIntlClientProvider locale="ja" messages={jaMessages}>
           <LanguageSwitcher />
         </NextIntlClientProvider>,
@@ -57,7 +57,7 @@ describe("LanguageSwitcher", () => {
 
   describe("with English locale", () => {
     it(`displays '${enMessages.Common.toLanguage}' as the language option`, async () => {
-      render(
+      await render(
         <NextIntlClientProvider locale="en" messages={enMessages}>
           <LanguageSwitcher />
         </NextIntlClientProvider>,
@@ -70,7 +70,7 @@ describe("LanguageSwitcher", () => {
     });
 
     it("calls setUserLocale with 'ja' when clicked", async () => {
-      render(
+      await render(
         <NextIntlClientProvider locale="en" messages={enMessages}>
           <LanguageSwitcher />
         </NextIntlClientProvider>,

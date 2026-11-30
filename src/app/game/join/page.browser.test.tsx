@@ -1,9 +1,8 @@
 import { faker } from "@faker-js/faker";
-import { page, userEvent } from "@vitest/browser/context";
 import { NextIntlClientProvider } from "next-intl";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { mockAuthGuard } from "@/test/helpers/auth-test-helpers";
 import enMessages from "../../../../messages/en.json";
 import jaMessages from "../../../../messages/ja.json";
 
@@ -73,8 +72,11 @@ vi.mock("@/hooks/useParticipatingGames", () => ({
   useParticipatingGames: () => mockParticipatingGames,
 }));
 
-// Mock AuthGuard to bypass authentication in tests
-mockAuthGuard();
+// Mock AuthGuard to bypass authentication in tests. Written here, not in a
+// shared helper: Vitest 5 only hoists vi.mock at the top level of a test file
+vi.mock("@/components/auth/AuthGuard", () => ({
+  AuthGuard: ({ children }: { children: React.ReactNode }) => children,
+}));
 
 afterAll(() => {
   // Restore the original fetch implementation
@@ -171,7 +173,7 @@ describe("JoinGamePage", () => {
 
   describe("with English locale", () => {
     it("renders the page title and game ID input form", async () => {
-      render(
+      await render(
         <NextIntlClientProvider locale="en" messages={enMessages}>
           <JoinGamePage />
         </NextIntlClientProvider>,
@@ -192,7 +194,7 @@ describe("JoinGamePage", () => {
     });
 
     it("validates game ID format", async () => {
-      render(
+      await render(
         <NextIntlClientProvider locale="en" messages={enMessages}>
           <JoinGamePage />
         </NextIntlClientProvider>,
@@ -213,7 +215,7 @@ describe("JoinGamePage", () => {
     });
 
     it("converts game ID to uppercase", async () => {
-      render(
+      await render(
         <NextIntlClientProvider locale="en" messages={enMessages}>
           <JoinGamePage />
         </NextIntlClientProvider>,
@@ -230,7 +232,7 @@ describe("JoinGamePage", () => {
     });
 
     it("displays available games when loaded", async () => {
-      render(
+      await render(
         <NextIntlClientProvider locale="en" messages={enMessages}>
           <JoinGamePage />
         </NextIntlClientProvider>,
@@ -245,7 +247,7 @@ describe("JoinGamePage", () => {
     });
 
     it("displays game ID and notes for available games", async () => {
-      render(
+      await render(
         <NextIntlClientProvider locale="en" messages={enMessages}>
           <JoinGamePage />
         </NextIntlClientProvider>,
@@ -262,7 +264,7 @@ describe("JoinGamePage", () => {
     });
 
     it("displays participant count for available games", async () => {
-      render(
+      await render(
         <NextIntlClientProvider locale="en" messages={enMessages}>
           <JoinGamePage />
         </NextIntlClientProvider>,
@@ -279,7 +281,7 @@ describe("JoinGamePage", () => {
 
   describe("with Japanese locale", () => {
     it("renders the page title and form in Japanese", async () => {
-      render(
+      await render(
         <NextIntlClientProvider locale="ja" messages={jaMessages}>
           <JoinGamePage />
         </NextIntlClientProvider>,
@@ -300,7 +302,7 @@ describe("JoinGamePage", () => {
     });
 
     it("displays available games with Japanese labels", async () => {
-      render(
+      await render(
         <NextIntlClientProvider locale="ja" messages={jaMessages}>
           <JoinGamePage />
         </NextIntlClientProvider>,
@@ -414,7 +416,7 @@ describe("JoinGamePage", () => {
     });
 
     it("displays participating games section", async () => {
-      render(
+      await render(
         <NextIntlClientProvider locale="en" messages={enMessages}>
           <JoinGamePage />
         </NextIntlClientProvider>,

@@ -29,16 +29,6 @@ export function createMockUser(overrides: Partial<User> = {}): User {
 }
 
 /**
- * Mocks the AuthGuard component to bypass authentication in tests
- * Why: Allows testing of protected components without authentication setup
- */
-export function mockAuthGuard() {
-  vi.mock("@/components/auth/AuthGuard", () => ({
-    AuthGuard: ({ children }: { children: React.ReactNode }) => children,
-  }));
-}
-
-/**
  * Creates a mock authenticated user state for useAuth hook
  * Why: Simulates authenticated state for components that depend on auth
  */

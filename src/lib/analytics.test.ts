@@ -21,9 +21,10 @@ describe("analytics", () => {
   let gtagMock: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
-    // Mock localStorage
+    // Mock localStorage. Stubbed rather than assigned: jsdom 31 exposes
+    // window.localStorage as a getter only
     localStorageMock = {};
-    global.localStorage = {
+    vi.stubGlobal("localStorage", {
       getItem: vi.fn((key: string) => localStorageMock[key] || null),
       setItem: vi.fn((key: string, value: string) => {
         localStorageMock[key] = value;
@@ -36,7 +37,7 @@ describe("analytics", () => {
       }),
       key: vi.fn(),
       length: 0,
-    };
+    });
 
     // Mock gtag
     gtagMock = vi.fn();
@@ -52,6 +53,7 @@ describe("analytics", () => {
   afterEach(() => {
     vi.clearAllMocks();
     vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
   });
 
   describe("hasUserConsent", () => {

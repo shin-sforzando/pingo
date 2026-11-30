@@ -1,7 +1,7 @@
 import { faker } from "@faker-js/faker";
-import { page, userEvent } from "@vitest/browser/context";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import enMessages from "../../../messages/en.json";
 import jaMessages from "../../../messages/ja.json";
@@ -134,7 +134,7 @@ describe("UserMenu", () => {
   });
 
   it("renders the user avatar with correct initial", async () => {
-    render(
+    await render(
       <NextIntlClientProvider locale="ja" messages={jaMessages}>
         <UserMenu />
       </NextIntlClientProvider>,
@@ -146,7 +146,7 @@ describe("UserMenu", () => {
   });
 
   it("opens the dropdown menu when clicked", async () => {
-    render(
+    await render(
       <NextIntlClientProvider locale="ja" messages={jaMessages}>
         <UserMenu />
       </NextIntlClientProvider>,
@@ -161,7 +161,7 @@ describe("UserMenu", () => {
   });
 
   it("displays the user's participating games", async () => {
-    render(
+    await render(
       <NextIntlClientProvider locale="ja" messages={jaMessages}>
         <UserMenu />
       </NextIntlClientProvider>,
@@ -173,7 +173,7 @@ describe("UserMenu", () => {
   });
 
   it("calls logout when the logout button is clicked", async () => {
-    render(
+    await render(
       <NextIntlClientProvider locale="ja" messages={jaMessages}>
         <UserMenu />
       </NextIntlClientProvider>,
@@ -186,7 +186,7 @@ describe("UserMenu", () => {
   });
 
   it("toggles locale when the language button is clicked", async () => {
-    render(
+    await render(
       <NextIntlClientProvider locale="ja" messages={jaMessages}>
         <UserMenu />
       </NextIntlClientProvider>,
@@ -200,7 +200,7 @@ describe("UserMenu", () => {
   });
 
   it("displays the profile link", async () => {
-    render(
+    await render(
       <NextIntlClientProvider locale="ja" messages={jaMessages}>
         <UserMenu />
       </NextIntlClientProvider>,
@@ -212,7 +212,7 @@ describe("UserMenu", () => {
   });
 
   it("displays English text when locale is 'en'", async () => {
-    render(
+    await render(
       <NextIntlClientProvider locale="en" messages={enMessages}>
         <UserMenu />
       </NextIntlClientProvider>,
