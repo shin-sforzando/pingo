@@ -45,8 +45,8 @@ Pingoは、AIによる画像判定を活用したビンゴゲームです。
 
 ### 技術スタック
 
-- **フロントエンド**: Next.js 15 + React 19 + TypeScript 5
-- **バックエンド**: Node.js 22 + Firebase/Firestore + Google Cloud Storage  
+- **フロントエンド**: Next.js 16 + React 19 + TypeScript 5
+- **バックエンド**: Node.js 26 + Firebase/Firestore + Google Cloud Storage  
 - **AI**: Google Gemini API
 - **UI**: shadcn/ui + Tailwind CSS
 - **テスト**: Vitest
@@ -54,7 +54,7 @@ Pingoは、AIによる画像判定を活用したビンゴゲームです。
 
 ### アーキテクチャ
 
-- App Router（Next.js 15）
+- App Router（Next.js 16）
 - GeminiによるサーバーサイドAI処理
 - Firestoreリスナーによるリアルタイム更新
 - 署名付きURLによる直接GCSアップロード
@@ -85,7 +85,7 @@ Pingoは、AIによる画像判定を活用したビンゴゲームです。
 
 ### フレームワーク・ライブラリ
 
-- [Next.js 15](https://nextjs.org/docs) - App Router、Server Components
+- [Next.js 16](https://nextjs.org/docs) - App Router、Server Components
 - [React 19](https://react.dev/reference/react) - Hooks、Server Components
 - [TypeScript](https://www.typescriptlang.org/docs/)
 - [Tailwind CSS 4](https://tailwindcss.com/docs)

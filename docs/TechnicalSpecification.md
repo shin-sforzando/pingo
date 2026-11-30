@@ -15,7 +15,7 @@
 
 ### バックエンド
 
-- ランタイム: Node.js 22
+- ランタイム: Node.js 26
 - デプロイ: Docker → Google Cloud Run
 - データベース: Firestore
 - ストレージ: Google Cloud Storage
