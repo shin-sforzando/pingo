@@ -129,7 +129,7 @@ gcloud auth application-default login --disable-quota-project
 
 ##### Google Cloud Storage (GCS) CORS Configuration
 
-To allow the browser (running on `localhost:3000` or the deployed app URL) to directly upload files to the GCS bucket (`gcs-pingo`), you need to configure CORS (Cross-Origin Resource Sharing) on the bucket.
+To allow the browser (running on `localhost:3100` or the deployed app URL) to directly upload files to the GCS bucket (`gcs-pingo`), you need to configure CORS (Cross-Origin Resource Sharing) on the bucket.
 
 ```shell
 gsutil cors set gcs-pingo-cors-config.json gs://gcs-pingo
@@ -159,7 +159,7 @@ These secrets are automatically mounted as environment variables by Cloud Build 
 # Start the development server with Turbopack and pretty-printed logs
 npm run dev
 
-# The application will be available at http://localhost:3000
+# The application will be available at http://localhost:3100
 ```
 
 #### Lint & Format
@@ -224,7 +224,7 @@ npm run start
 ```shell
 # Build image and run container
 npm run docker
-# The container will be exposed at http://localhost:3000
+# The container will be exposed at http://localhost:8080
 ```
 
 ## Test

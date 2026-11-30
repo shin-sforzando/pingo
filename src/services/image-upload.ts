@@ -73,6 +73,30 @@ export async function submitImage(
     "pingo-456817-images";
   const publicUrl = `https://storage.googleapis.com/${bucketName}/${filePath}`;
 
+  // Steps 3 and 4 run in parallel: each is a Gemini call of a few seconds, and
+  // running them in sequence doubled the wait. Analyze only reads the game, so
+  // starting it before the appropriateness check passes changes no state; its
+  // result is used only after the check passes. The cost of an analysis whose
+  // check then fails is accepted: aborting the fetch would only drop the
+  // client side, as the server finishes its Gemini call regardless
+  const analyzeRequest = fetch(
+    `/api/game/${submissionData.gameId}/submission/analyze`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${authToken}`,
+      },
+      body: JSON.stringify({
+        submissionId,
+        imageUrl: publicUrl,
+      }),
+    },
+  );
+  // A rejected check throws before analyzeRequest is awaited; mark it handled
+  // so a network failure there is not reported as an unhandled rejection
+  analyzeRequest.catch(() => undefined);
+
   // Step 3: Check image appropriateness
   const checkResponse = await fetch("/api/image/check", {
     method: "POST",
@@ -122,21 +146,8 @@ export async function submitImage(
     throw new ImageRejectedError(`Image rejected due to: ${reason}`, reason);
   }
 
-  // Step 4: Analyze image for bingo matching
-  const analyzeResponse = await fetch(
-    `/api/game/${submissionData.gameId}/submission/analyze`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${authToken}`,
-      },
-      body: JSON.stringify({
-        submissionId,
-        imageUrl: publicUrl,
-      }),
-    },
-  );
+  // Step 4: Analyze image for bingo matching (started above)
+  const analyzeResponse = await analyzeRequest;
 
   if (!analyzeResponse.ok) {
     const errorData = await analyzeResponse.json();

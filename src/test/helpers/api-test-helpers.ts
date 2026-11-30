@@ -4,7 +4,7 @@ import { adminAuth, adminFirestore } from "@/lib/firebase/admin";
 // Constants
 export const TEST_PREFIX = "vitest_";
 export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:3000";
+  process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:3100";
 
 /**
  * Generate a unique test username with date and time format
