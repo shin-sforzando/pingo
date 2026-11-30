@@ -21,9 +21,11 @@ const preview: Preview = {
         date: /Date$/i,
       },
     },
+    // Storybook 10 globals API: the viewport list lives in parameters and
+    // the default selection in initialGlobals (viewports/defaultViewport
+    // are deprecated)
     viewport: {
-      viewports: MINIMAL_VIEWPORTS,
-      defaultViewport: "mobile1",
+      options: MINIMAL_VIEWPORTS,
     },
     nextjs: {
       appDirectory: true,
@@ -32,6 +34,8 @@ const preview: Preview = {
     nextIntl,
   },
   initialGlobals: {
+    // Pingo is mobile-first
+    viewport: { value: "mobile1", isRotated: false },
     locale: "ja",
     locales: {
       en: { icon: "🇺🇸", title: "English", right: "EN" },
