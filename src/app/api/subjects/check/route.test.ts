@@ -8,6 +8,10 @@ interface CheckIssue {
   reason: string;
 }
 
+// These tests call the live Gemini API, whose answers vary between runs.
+// Retries absorb that noise at the cost of hiding a model that fails only
+// sometimes; the pass/fail decision itself is covered deterministically in
+// src/lib/subject-check.test.ts
 describe("subjects/check API", { retry: 2 }, () => {
   // Skip all tests if GEMINI_API_KEY is not available
   beforeAll(() => {

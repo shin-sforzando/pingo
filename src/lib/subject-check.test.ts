@@ -14,6 +14,12 @@ describe("normalizeSubjectCheck", () => {
     expect(normalizeSubjectCheck({ ok: true })).toEqual({ ok: true });
   });
 
+  it("approves ok: true with issues: null", () => {
+    expect(normalizeSubjectCheck({ ok: true, issues: null })).toEqual({
+      ok: true,
+    });
+  });
+
   it("rejects when issues are reported", () => {
     expect(normalizeSubjectCheck({ ok: false, issues: [issue] })).toEqual({
       ok: false,

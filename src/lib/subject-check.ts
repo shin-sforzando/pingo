@@ -34,9 +34,9 @@ export function normalizeSubjectCheck(parsed: unknown): CheckResponse {
   const issues = issuesResult.success ? issuesResult.data : [];
 
   // Malformed issues count as a rejection too: dropping them silently would
-  // let the subjects they flagged through
-  const hasMalformedIssues =
-    record.issues !== undefined && !issuesResult.success;
+  // let the subjects they flagged through. null means "no issues" like an
+  // absent field, so it must not turn an approval into a rejection
+  const hasMalformedIssues = record.issues != null && !issuesResult.success;
 
   if (issues.length > 0 || record.ok !== true || hasMalformedIssues) {
     return { ok: false, issues };

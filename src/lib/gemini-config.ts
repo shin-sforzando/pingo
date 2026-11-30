@@ -14,7 +14,8 @@ import { type ThinkingConfig, ThinkingLevel } from "@google/genai";
  */
 export const GEMINI_MODEL = "gemini-3.8-flash";
 
-// LOW is the lowest level Flash accepts; Gemini 3 cannot turn thinking off.
+// LOW is the lowest level gemini-3.8-flash accepts (MINIMAL returns 400
+// "not supported for this model"); Gemini 3 cannot turn thinking off.
 // Pingo favors response time over deeper reasoning
 export const GEMINI_THINKING_CONFIG: ThinkingConfig = {
   thinkingLevel: ThinkingLevel.LOW,
