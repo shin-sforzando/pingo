@@ -5,7 +5,7 @@
 ### フロントエンド
 
 - フレームワーク: Next.js (App Router)
-- 言語: TypeScript 5
+- 言語: TypeScript 7
 - UIライブラリ: React 19
 - スタイリング: Tailwind CSS 4
 - 状態管理: React Context API

@@ -1,6 +1,5 @@
 import react from "@vitejs/plugin-react";
 import { playwright } from "@vitest/browser-playwright";
-import tsconfigPaths from "vite-tsconfig-paths";
 import { coverageConfigDefaults, defineConfig } from "vitest/config";
 
 // Server-side tests must not run under jsdom: gaxios 7 (used by firebase-admin >= 13.7)
@@ -14,7 +13,10 @@ const serverTestPatterns = [
 const browserTestPattern = "src/**/*.browser.{test,spec}.{js,ts,jsx,tsx}";
 
 export default defineConfig({
-  plugins: [tsconfigPaths(), react()],
+  plugins: [react()],
+  // Vite 8 resolves tsconfig paths natively; the vite-tsconfig-paths plugin
+  // pulled in tsconfck, whose TypeScript peer range stops at 5
+  resolve: { tsconfigPaths: true },
   envDir: ".", // Load .env files from root directory
   test: {
     pool: "forks",
