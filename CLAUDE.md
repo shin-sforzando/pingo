@@ -45,7 +45,7 @@ Pingoは、AIによる画像判定を活用したビンゴゲームです。
 
 ### 技術スタック
 
-- **フロントエンド**: Next.js 16 + React 19 + TypeScript 5
+- **フロントエンド**: Next.js 16 + React 19 + TypeScript 7
 - **バックエンド**: Node.js 26 + Firebase/Firestore + Google Cloud Storage  
 - **AI**: Google Gemini API
 - **UI**: shadcn/ui + Tailwind CSS
